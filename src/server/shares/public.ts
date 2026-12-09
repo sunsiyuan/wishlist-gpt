@@ -1,94 +1,143 @@
-import { supabaseAdminFetch } from "../supabase/admin";
+import "server-only";
 
-export type PublicShareItem = {
+import { listItemsForList, type ItemRecord } from "../items/store";
+import { getListById } from "../lists/store";
+import { getProfileForUserAdmin } from "../profiles/store";
+import { claimItem, getActiveClaims, releaseClaim } from "../claims/store";
+import { getActiveShareById } from "./index";
+import {
+  formatOptions,
+  getCardTitle,
+  getMerchantLogoUrl,
+  getPriceText,
+  getSourceUrl,
+  resolveDomain,
+} from "../../lib/itemDisplay";
+
+/** available: nobody has it · claimed: another giver has it · yours: this viewer claimed it. */
+export type GiftStatus = "available" | "claimed" | "yours";
+
+export type GiftListItem = {
   id: string;
-  created_at: string;
-  image_url: string | null;
-  title: string | null;
-  merchant_domain: string | null;
-  price_amount_minor: number | null;
-  currency: string | null;
-  price_text: string | null;
-  personal_note: string | null;
-  canonical_url: string | null;
+  title: string;
+  url: string | null;
+  domain: string | null;
+  logo: string | null;
+  image: string | null;
+  price: string | null;
+  options: string | null;
+  note: string | null;
+  status: GiftStatus;
+  claimed_by: string | null;
 };
 
-type PublicShareItemRecord = {
-  id: string;
-  created_at: string;
-  image_url: string | null;
-  title: string | null;
-  merchant_domain: string | null;
-  price_amount_minor: number | null;
-  currency: string | null;
-  price_text: string | null;
-  personal_note: string | null;
-  canonical_url: string | null;
-  url_original: string | null;
+export type GiftList = {
+  share_id: string;
+  list_name: string;
+  owner_name: string | null;
+  owner_user_id: string;
+  list_id: string;
+  items: GiftListItem[];
 };
 
-type ShareLookup = {
-  id: string;
-  user_id: string;
-  revoked_at: string | null;
-};
-
-const SHARE_ID_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SHARE_ID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function isValidShareId(shareId: string): boolean {
   return SHARE_ID_REGEX.test(shareId);
 }
 
-export async function getPublicShareItems(shareId: string): Promise<PublicShareItem[] | null> {
-  const shareSearch = new URLSearchParams({
-    id: `eq.${shareId}`,
-    limit: "1",
-    select: "id,user_id,revoked_at",
-  });
-  const shareResponse = await supabaseAdminFetch(`/rest/v1/shares?${shareSearch.toString()}`);
-  if (!shareResponse.ok) {
-    throw new Error(`Failed to fetch share for public page: ${shareResponse.status}`);
-  }
-  const shareData = (await shareResponse.json()) as ShareLookup[];
-  const share = shareData[0];
-  if (!share || share.revoked_at) {
-    return null;
-  }
+/** Accepts a bare share id or any URL containing /s/<id>. */
+export function parseShareId(linkOrId: string): string | null {
+  const match = linkOrId.trim().match(/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i);
+  return match ? match[1].toLowerCase() : null;
+}
 
-  const itemSearch = new URLSearchParams({
-    user_id: `eq.${share.user_id}`,
-    deleted_at: "is.null",
-    order: "created_at.desc,id.desc",
-    select: [
-      "id",
-      "created_at",
-      "image_url",
-      "title",
-      "merchant_domain",
-      "price_amount_minor",
-      "currency",
-      "price_text",
-      "personal_note",
-      "canonical_url",
-      "url_original",
-    ].join(","),
-  });
-  const itemResponse = await supabaseAdminFetch(`/rest/v1/items?${itemSearch.toString()}`);
-  if (!itemResponse.ok) {
-    throw new Error(`Failed to fetch public share items: ${itemResponse.status}`);
-  }
-  const data = (await itemResponse.json()) as PublicShareItemRecord[];
-  return data.map((item) => ({
+// The profile default is a placeholder, not a name worth showing to grandma.
+const PLACEHOLDER_NICKNAMES = new Set(["nickname", ""]);
+
+function toGiftItem(item: ItemRecord, status: GiftStatus, claimedBy: string | null, locale?: string): GiftListItem {
+  return {
     id: item.id,
-    created_at: item.created_at,
-    image_url: item.image_url,
-    title: item.title,
-    merchant_domain: item.merchant_domain,
-    price_amount_minor: item.price_amount_minor,
-    currency: item.currency,
-    price_text: item.price_text,
-    personal_note: item.personal_note,
-    canonical_url: item.canonical_url ?? item.url_original ?? null,
-  }));
+    title: getCardTitle(item),
+    url: getSourceUrl(item),
+    domain: resolveDomain(item),
+    logo: getMerchantLogoUrl(item),
+    image: item.image_url,
+    price: getPriceText(item, locale),
+    options: formatOptions(item),
+    note: item.personal_note,
+    status,
+    claimed_by: status === "claimed" ? claimedBy : null,
+  };
+}
+
+/**
+ * The list as a giver sees it: items plus who-has-what. Never call this for the list owner's own
+ * views — the claim state is the surprise.
+ */
+export async function getGiftList(params: {
+  shareId: string;
+  viewerKeyHash?: string | null;
+  locale?: string;
+}): Promise<GiftList | null> {
+  if (!isValidShareId(params.shareId)) return null;
+  const share = await getActiveShareById(params.shareId);
+  if (!share) return null;
+  const [list, items, profile] = await Promise.all([
+    getListById(share.list_id),
+    listItemsForList({ listId: share.list_id }),
+    getProfileForUserAdmin(share.user_id),
+  ]);
+  if (!list) return null;
+  const claims = await getActiveClaims(items.map((item) => item.id));
+  const nickname = profile?.nickname?.trim() ?? "";
+  return {
+    share_id: share.id,
+    list_name: list.name,
+    owner_name: PLACEHOLDER_NICKNAMES.has(nickname.toLowerCase()) ? null : nickname,
+    owner_user_id: share.user_id,
+    list_id: list.id,
+    items: items.map((item) => {
+      const claim = claims.get(item.id);
+      const status: GiftStatus = !claim
+        ? "available"
+        : params.viewerKeyHash && claim.claimer_key_hash === params.viewerKeyHash
+          ? "yours"
+          : "claimed";
+      return toGiftItem(item, status, claim?.claimer_name ?? null, params.locale);
+    }),
+  };
+}
+
+export type ClaimOutcome = "claimed" | "already_yours" | "taken" | "released" | "not_yours" | "not_found" | "owner";
+
+/** Claim or release one item on a shared list, on behalf of the giver identified by keyHash. */
+export async function setGiftClaim(params: {
+  shareId: string;
+  itemId: string;
+  claimerKeyHash: string;
+  claimerName?: string | null;
+  claimerUserId?: string | null;
+  release?: boolean;
+}): Promise<ClaimOutcome> {
+  const list = await getGiftList({ shareId: params.shareId, viewerKeyHash: params.claimerKeyHash });
+  const item = list?.items.find((entry) => entry.id === params.itemId);
+  if (!list || !item) return "not_found";
+  // The owner must not learn (or set) claim state on their own list.
+  if (params.claimerUserId && params.claimerUserId === list.owner_user_id) return "owner";
+
+  if (params.release) {
+    const released = await releaseClaim({ itemId: item.id, claimerKeyHash: params.claimerKeyHash });
+    return released ? "released" : "not_yours";
+  }
+  if (item.status === "yours") return "already_yours";
+  if (item.status === "claimed") return "taken";
+  const name = params.claimerName?.trim().slice(0, 60) || null;
+  const ok = await claimItem({
+    itemId: item.id,
+    claimerName: name,
+    claimerKeyHash: params.claimerKeyHash,
+    claimerUserId: params.claimerUserId,
+  });
+  return ok ? "claimed" : "taken";
 }

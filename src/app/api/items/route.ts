@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseUserId } from "../../../server/auth/supabase";
 import { listItemsForUser } from "../../../server/items/store";
-import { addItemForUser } from "../../../server/items/addItem";
 
 function jsonError(status: number, code: string, message: string) {
   return NextResponse.json({ error: { code, message } }, { status });
@@ -106,50 +105,5 @@ export async function GET(request: NextRequest) {
       });
   } catch (error) {
     return jsonError(500, "items_list_failed", "Failed to list items");
-  }
-}
-
-export async function POST(request: NextRequest) {
-  const auth = await authenticate(request);
-  if (auth.error) {
-    return auth.error;
-  }
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch (error) {
-    return jsonError(400, "invalid_json", "Invalid JSON body");
-  }
-  if (!body || typeof body !== "object") {
-    return jsonError(400, "invalid_body", "Request body must be a JSON object");
-  }
-  const urlValue = (body as { url?: unknown }).url;
-  if (typeof urlValue !== "string" || !urlValue.trim()) {
-    return jsonError(400, "invalid_url", "url is required and must be a string");
-  }
-  try {
-    const finalItem = await addItemForUser({
-      userId: auth.userId,
-      url: urlValue,
-      hints: body as Record<string, unknown>,
-    });
-
-    return NextResponse.json({
-      item: {
-        id: finalItem.id,
-        url_original: finalItem.url_original,
-        canonical_url: finalItem.canonical_url,
-        created_at: finalItem.created_at,
-        updated_at: finalItem.updated_at,
-        image_url: finalItem.image_url,
-        title: finalItem.title,
-        merchant_domain: finalItem.merchant_domain,
-        price_amount_minor: finalItem.price_amount_minor,
-        currency: finalItem.currency,
-        price_text: finalItem.price_text,
-      },
-    });
-  } catch (error) {
-    return jsonError(500, "items_upsert_failed", "Failed to save item");
   }
 }

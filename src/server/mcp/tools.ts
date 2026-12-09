@@ -6,9 +6,23 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { RequestHandlerExtra } from "@modelcontextprotocol/sdk/shared/protocol.js";
 import type { ServerRequest, ServerNotification } from "@modelcontextprotocol/sdk/types.js";
 import type { ItemRecord } from "../items/store";
-import { listItemsForUser } from "../items/store";
+import {
+  listItemsForList,
+  softDeleteItem,
+  updateItemDisplayFields,
+  updatePersonalNote,
+} from "../items/store";
 import { addItemForUser } from "../items/addItem";
-import { createOrReuseShare, buildShareUrl } from "../shares";
+import {
+  buildShareUrl,
+  createOrReuseShare,
+  getActiveSharesForUser,
+  getGiftList,
+  parseShareId,
+  setGiftClaim,
+} from "../shares";
+import { getListById, ListChoiceError, listListsForUser, resolveList, type ListRecord } from "../lists/store";
+import { hashClaimerKey, userClaimerKey } from "../claims/store";
 import { createFeedback, checkRateLimit } from "../feedback/store";
 import { sendTelegramFeedback } from "../feedback/notify";
 import { trackBestEffort } from "../tracking/trackBestEffort";
@@ -42,25 +56,6 @@ function widgetResourceDomains(): string[] {
   return domains;
 }
 
-// Controlled category set — an enum (not free text) so items classify consistently and the
-// filter chips stay meaningful. The agent picks the best fit, or "Other".
-const CATEGORIES = [
-  "Fashion",
-  "Shoes",
-  "Beauty",
-  "Home",
-  "Kitchen",
-  "Tech",
-  "Gaming",
-  "Books",
-  "Toys & Baby",
-  "Sports & Outdoors",
-  "Food & Drink",
-  "Jewelry",
-  "Pets",
-  "Gifts",
-  "Other",
-] as const;
 
 /** _meta that binds a tool result to the inline wishlist widget (Apps SDK convention). */
 const WISHLIST_WIDGET_META = {
@@ -79,6 +74,30 @@ const displayItemSchema = {
   logo: z.string().nullable(),
   options: z.string().nullable(),
   note: z.string().nullable(),
+};
+
+const ownerOutputSchema = {
+  mode: z.literal("owner"),
+  lists: z.array(
+    z.object({ name: z.string(), share_url: z.string().nullable(), items: z.array(z.object(displayItemSchema)) }),
+  ),
+};
+
+const giverOutputSchema = {
+  mode: z.literal("giver").optional(),
+  share_url: z.string().optional(),
+  list_name: z.string().optional(),
+  owner_name: z.string().nullable().optional(),
+  items: z
+    .array(
+      z.object({
+        ...displayItemSchema,
+        status: z.enum(["available", "claimed", "yours"]),
+        claimed_by: z.string().nullable(),
+      }),
+    )
+    .optional(),
+  lists: ownerOutputSchema.lists.optional(),
 };
 
 function requireUserId(extra: Extra): string {
@@ -179,36 +198,78 @@ export function registerWishlistApp(server: McpServer): void {
     }),
   );
 
+  const listArg = z
+    .string()
+    .optional()
+    .describe(
+      "Name of the list, e.g. \"Mia's Christmas\". Omit only when the user has a single list.",
+    );
+  const linkArg = z
+    .string()
+    .min(1)
+    .describe("The gift link the user pasted (https://wishlistgpt.com/s/…), or just its id.");
+
+  /** Owner view of the given lists — items without any claim state. */
+  async function ownerView(userId: string, lists: ListRecord[], origin: string) {
+    const shares = await getActiveSharesForUser(userId);
+    return Promise.all(
+      lists.map(async (list) => {
+        const share = shares.get(list.id);
+        return {
+          name: list.name,
+          share_url: share ? buildShareUrl(origin, share.id) : null,
+          items: (await listItemsForList({ listId: list.id })).map(toDisplayItem),
+        };
+      }),
+    );
+  }
+
+  function listChoiceError(error: unknown) {
+    if (error instanceof ListChoiceError) {
+      return { content: [{ type: "text" as const, text: error.message }], isError: true };
+    }
+    throw error;
+  }
+
   server.registerTool(
     "list_wishlist",
     {
-      title: "View wishlist",
+      title: "View lists",
       description:
-        "Show the user's saved wishlist as a visual grid — products with images, prices, variants and a share action. Use whenever they ask to see, review, or open their wishlist.",
-      inputSchema: {},
-      outputSchema: { items: z.array(z.object(displayItemSchema)) },
+        "Show the user's own gift lists as a visual grid (all lists, or one by name), with a share action. Use when they ask to see, review, or open their list(s).",
+      inputSchema: { list: listArg },
+      outputSchema: ownerOutputSchema,
       annotations: { readOnlyHint: true, openWorldHint: false },
       _meta: {
         ...WISHLIST_WIDGET_META,
-        "openai/toolInvocation/invoking": "Opening your wishlist…",
-        "openai/toolInvocation/invoked": "Here's your wishlist.",
+        "openai/toolInvocation/invoking": "Opening your lists…",
+        "openai/toolInvocation/invoked": "Here are your lists.",
       },
     },
-    async (_args, extra) => {
+    async (args, extra) => {
       const userId = requireUserId(extra);
-      const items = await listItemsForUser({ userId });
-      const displayItems = items.map(toDisplayItem);
-      trackTool(extra, "mcp.list_wishlist", { count: displayItems.length });
+      let lists = await listListsForUser(userId);
+      if (args.list) {
+        const wanted = args.list.trim().toLowerCase();
+        const match = lists.filter((list) => list.name.trim().toLowerCase() === wanted);
+        if (!match.length) {
+          const names = lists.map((list) => `"${list.name}"`).join(", ") || "none yet";
+          return {
+            content: [{ type: "text", text: `No list named "${args.list}". Their lists: ${names}.` }],
+            isError: true,
+          };
+        }
+        lists = match;
+      }
+      const view = await ownerView(userId, lists, resolveOrigin(extra));
+      const total = view.reduce((sum, list) => sum + list.items.length, 0);
+      trackTool(extra, "mcp.list_wishlist", { lists: view.length, count: total });
+      const text = view.length
+        ? view.map((list) => `"${list.name}": ${list.items.length} item${list.items.length === 1 ? "" : "s"}`).join("; ")
+        : "No lists yet. Ask what they'd love, or paste a product link, and save it with add_to_wishlist.";
       return {
-        content: [
-          {
-            type: "text",
-            text: displayItems.length
-              ? `You have ${displayItems.length} item${displayItems.length === 1 ? "" : "s"} on your wishlist.`
-              : "Your wishlist is empty. Save a product from our chat, or paste a link to add one.",
-          },
-        ],
-        structuredContent: { items: displayItems },
+        content: [{ type: "text", text }],
+        structuredContent: { mode: "owner" as const, lists: view },
       };
     },
   );
@@ -216,10 +277,11 @@ export function registerWishlistApp(server: McpServer): void {
   server.registerTool(
     "add_to_wishlist",
     {
-      title: "Add to wishlist",
+      title: "Add to list",
       description:
-        "Save one or more products to the user's wishlist. For each product, pass the exact URL the user provided, and — when you can determine them from the page or the conversation — the product title, image URL, price, merchant domain, and a short category. Do not invent values: omit any field you are unsure about. Avoid duplicates: if a product already appears on the list (call list_wishlist first if unsure), don't add it again.",
+        "Save one or more products to one of the user's gift lists (a new list name creates that list). For each product pass the exact URL the user provided, and — when you can determine them from the page or the conversation — title, image URL, price and merchant domain. Do not invent values: omit any field you are unsure about. Don't add a product that's already on that list.",
       inputSchema: {
+        list: listArg,
         items: z
           .array(
             z.object({
@@ -239,13 +301,13 @@ export function registerWishlistApp(server: McpServer): void {
                 .string()
                 .optional()
                 .describe(
-                  "Direct https URL to the product's main image file (jpg/png/webp) — NOT the product page URL. Pick the largest primary/hero product shot — not a thumbnail, not an image from a \"related/recommended products\" section, not a site logo or banner. If the user has settled on a variant (e.g. a color in options), prefer that variant's image so the cover matches what they'll actually buy. Strongly preferred: whenever you've seen the product (page, search result, or listing), include its main image (e.g. the og:image). This is the card's cover, so provide it if at all possible. Omit only if you genuinely don't have one; never guess.",
+                  "Direct https URL to the product's main image file (jpg/png/webp) — NOT the product page URL. Pick the largest primary/hero product shot — not a thumbnail, not an image from a \"related/recommended products\" section, not a site logo or banner. If a variant (e.g. a color in options) is chosen, prefer that variant's image. Include it whenever you've seen the product (page, search result, or listing), e.g. the og:image; it's the card's cover. Omit only if you genuinely don't have one; never guess.",
                 ),
               price_text: z
                 .string()
                 .optional()
                 .describe(
-                  'The price exactly as shown, including the currency symbol, e.g. "$29.99". Use the current price the user would pay (the sale price if on sale).',
+                  'The price exactly as shown, including the currency symbol, e.g. "$29.99". Use the current price (the sale price if on sale).',
                 ),
               price_amount_minor: z
                 .number()
@@ -258,33 +320,26 @@ export function registerWishlistApp(server: McpServer): void {
               currency: z
                 .string()
                 .optional()
-                .describe(
-                  "ISO 4217 code, uppercase (USD, EUR, GBP …). Provide only together with price_amount_minor.",
-                ),
+                .describe("ISO 4217 code, uppercase (USD, EUR, GBP …). Provide only together with price_amount_minor."),
               merchant_domain: z
                 .string()
                 .optional()
-                .describe(
-                  'The bare registrable domain, lowercase, no scheme/www/path, e.g. "nike.com".',
-                ),
-              category: z
-                .enum(CATEGORIES)
-                .optional()
-                .describe(
-                  "Best-fit category from the allowed list, for filtering. Use \"Other\" only when nothing fits.",
-                ),
+                .describe('The bare registrable domain, lowercase, no scheme/www/path, e.g. "nike.com".'),
               options: z
                 .record(z.string())
                 .optional()
                 .describe(
-                  'The specific variant the user wants, as attribute->value, e.g. {"Color":"Black","Size":"US 10"}. Fill it from the conversation AND from what you already know about the user (their usual sizes/fit/preferences) — recalling a known preference is expected, but never guess a size you don\'t actually know. Include only decided attributes; omit entirely when the user is undecided.',
+                  'The specific variant wanted, as attribute->value, e.g. {"Color":"Black","Size":"Kids 4T"}. Givers buy exactly this, so include only what is decided; never guess a size.',
                 ),
               variant_url: z
                 .string()
                 .optional()
-                .describe(
-                  "URL of the specific chosen variant/SKU, if the page exposes one — a precise buy link.",
-                ),
+                .describe("URL of the specific chosen variant/SKU, if the page exposes one — a precise buy link."),
+              note_for_givers: z
+                .string()
+                .max(280)
+                .optional()
+                .describe('Optional note shown to givers, e.g. "any color is fine". Only what the user said.'),
             }),
           )
           .min(1)
@@ -292,25 +347,32 @@ export function registerWishlistApp(server: McpServer): void {
           .describe("The products to save."),
       },
       outputSchema: {
-        items: z.array(z.object(displayItemSchema)),
+        ...ownerOutputSchema,
         added: z.number(),
         failed: z.array(z.object({ url: z.string(), reason: z.string() })),
       },
       annotations: { readOnlyHint: false, openWorldHint: false },
       _meta: {
         ...WISHLIST_WIDGET_META,
-        "openai/toolInvocation/invoking": "Saving to your wishlist…",
-        "openai/toolInvocation/invoked": "Saved to your wishlist.",
+        "openai/toolInvocation/invoking": "Saving…",
+        "openai/toolInvocation/invoked": "Saved.",
       },
     },
     async (args, extra) => {
       const userId = requireUserId(extra);
+      let list: ListRecord;
+      try {
+        list = (await resolveList({ userId, name: args.list, createIfMissing: true }))!;
+      } catch (error) {
+        return listChoiceError(error);
+      }
       // Run items concurrently — each does a synchronous image re-host, so a sequential loop
       // would be N× slower. Batch latency ≈ the slowest single item.
       const results = await Promise.allSettled(
-        args.items.map((entry) =>
-          addItemForUser({
+        args.items.map(async (entry) => {
+          const item = await addItemForUser({
             userId,
+            listId: list.id,
             url: entry.url,
             hints: {
               title: entry.title,
@@ -319,12 +381,15 @@ export function registerWishlistApp(server: McpServer): void {
               price_amount_minor: entry.price_amount_minor,
               currency: entry.currency,
               merchant_domain: entry.merchant_domain,
-              category: entry.category,
               options: entry.options,
               variant_url: entry.variant_url,
             },
-          }),
-        ),
+          });
+          if (entry.note_for_givers?.trim()) {
+            await updatePersonalNote({ userId, itemId: item.id, note: entry.note_for_givers.trim() });
+          }
+          return item;
+        }),
       );
       const failed: { url: string; reason: string }[] = [];
       let added = 0;
@@ -339,21 +404,78 @@ export function registerWishlistApp(server: McpServer): void {
         }
       });
 
-      const items = (await listItemsForUser({ userId })).map(toDisplayItem);
-      trackTool(extra, "mcp.add_to_wishlist", {
-        requested: args.items.length,
-        added,
-        failed: failed.length,
-      });
+      const lists = await ownerView(userId, [list], resolveOrigin(extra));
+      trackTool(extra, "mcp.add_to_wishlist", { requested: args.items.length, added, failed: failed.length });
       const summary =
         added > 0
-          ? `Saved ${added} item${added === 1 ? "" : "s"} to your wishlist.` +
+          ? `Saved ${added} item${added === 1 ? "" : "s"} to "${list.name}".` +
             (failed.length ? ` ${failed.length} could not be saved.` : "")
           : "Nothing was saved.";
-
       return {
         content: [{ type: "text", text: summary }],
-        structuredContent: { items, added, failed },
+        structuredContent: { mode: "owner" as const, lists, added, failed },
+      };
+    },
+  );
+
+  server.registerTool(
+    "remove_from_wishlist",
+    {
+      title: "Remove from list",
+      description: "Remove items from the user's own list, by the item ids shown in their list.",
+      inputSchema: { item_ids: z.array(z.string()).min(1).max(50).describe("Ids of the items to remove.") },
+      outputSchema: { removed: z.number() },
+      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
+    },
+    async (args, extra) => {
+      const userId = requireUserId(extra);
+      const results = await Promise.all(args.item_ids.map((itemId) => softDeleteItem({ userId, itemId })));
+      const removed = results.filter(Boolean).length;
+      trackTool(extra, "mcp.remove_from_wishlist", { requested: args.item_ids.length, removed });
+      return {
+        content: [{ type: "text", text: `Removed ${removed} item${removed === 1 ? "" : "s"}.` }],
+        structuredContent: { removed },
+      };
+    },
+  );
+
+  server.registerTool(
+    "update_wishlist_item",
+    {
+      title: "Update item",
+      description:
+        "Change an item on the user's own list: the note shown to givers, and/or the chosen variant (size/color).",
+      inputSchema: {
+        item_id: z.string().describe("Id of the item."),
+        note_for_givers: z
+          .string()
+          .max(280)
+          .nullable()
+          .optional()
+          .describe("New note shown to givers; null clears it."),
+        options: z
+          .record(z.string())
+          .optional()
+          .describe('Replacement variant, e.g. {"Size":"Kids 5T"}.'),
+      },
+      outputSchema: { ok: z.boolean() },
+      annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+    async (args, extra) => {
+      const userId = requireUserId(extra);
+      let ok = true;
+      if (args.note_for_givers !== undefined) {
+        const note = args.note_for_givers?.trim() || null;
+        ok = !!(await updatePersonalNote({ userId, itemId: args.item_id, note })) && ok;
+      }
+      if (args.options) {
+        ok = !!(await updateItemDisplayFields({ userId, itemId: args.item_id, updates: { options: args.options } })) && ok;
+      }
+      trackTool(extra, "mcp.update_wishlist_item", { ok });
+      return {
+        content: [{ type: "text", text: ok ? "Updated." : "No such item on their lists." }],
+        structuredContent: { ok },
+        isError: !ok,
       };
     },
   );
@@ -361,23 +483,156 @@ export function registerWishlistApp(server: McpServer): void {
   server.registerTool(
     "share_wishlist",
     {
-      title: "Share wishlist",
-      description: "Create (or reuse) a public share link for the user's wishlist.",
-      inputSchema: {},
-      outputSchema: { share_id: z.string(), share_url: z.string() },
+      title: "Get gift link",
+      description:
+        "Get (or create) the gift link for one of the user's lists. Anyone with the link can open it in a browser, without signing up, and mark what they'll buy — the owner never sees who or what.",
+      inputSchema: { list: listArg },
+      outputSchema: { list: z.string(), share_url: z.string() },
       annotations: { readOnlyHint: false, openWorldHint: false },
     },
-    async (_args, extra) => {
+    async (args, extra) => {
       const userId = requireUserId(extra);
-      const share = await createOrReuseShare(userId);
+      let list: ListRecord | null;
+      try {
+        list = await resolveList({ userId, name: args.list, createIfMissing: false });
+      } catch (error) {
+        return listChoiceError(error);
+      }
+      if (!list) {
+        return { content: [{ type: "text", text: `No list named "${args.list}".` }], isError: true };
+      }
+      const share = await createOrReuseShare({ userId, listId: list.id });
       const shareUrl = buildShareUrl(resolveOrigin(extra), share.id);
       trackTool(extra, "mcp.share_wishlist", { share_id: share.id });
       return {
-        content: [{ type: "text", text: `Your wishlist share link: ${shareUrl}` }],
-        structuredContent: { share_id: share.id, share_url: shareUrl },
+        content: [
+          {
+            type: "text",
+            text: `Gift link for "${list.name}": ${shareUrl} — send it to family; they can open it anywhere, no sign-up.`,
+          },
+        ],
+        structuredContent: { list: list.name, share_url: shareUrl },
       };
     },
   );
+
+  // ---- Giver side ------------------------------------------------------------------------------
+
+  async function giverResult(extra: Extra, shareId: string, userId: string, origin: string, text?: string) {
+    const gift = await getGiftList({ shareId, viewerKeyHash: hashClaimerKey(userClaimerKey(userId)) });
+    if (!gift) {
+      return { content: [{ type: "text" as const, text: "That gift link doesn't exist or was turned off." }], isError: true };
+    }
+    if (gift.owner_user_id === userId) {
+      // Opening your own link must not leak who bought what.
+      const lists = await ownerView(userId, [(await getListById(gift.list_id))!], origin);
+      return {
+        content: [{ type: "text" as const, text: "This is the user's own list — claims are hidden from them." }],
+        structuredContent: { mode: "owner" as const, lists },
+      };
+    }
+    const shareUrl = buildShareUrl(origin, gift.share_id);
+    const available = gift.items.filter((item) => item.status === "available").length;
+    const summary =
+      text ??
+      `${gift.owner_name ? `${gift.owner_name}'s ` : ""}"${gift.list_name}": ${gift.items.length} items, ${available} still available.`;
+    return {
+      content: [{ type: "text" as const, text: summary }],
+      structuredContent: {
+        mode: "giver" as const,
+        share_url: shareUrl,
+        list_name: gift.list_name,
+        owner_name: gift.owner_name,
+        items: gift.items,
+      },
+    };
+  }
+
+  server.registerTool(
+    "open_gift_list",
+    {
+      title: "Open a gift list",
+      description:
+        "Open someone else's gift list from the link they sent, to help the user pick a gift. Shows which items are still available, already taken by another giver, or claimed by this user.",
+      inputSchema: { link: linkArg },
+      outputSchema: giverOutputSchema,
+      annotations: { readOnlyHint: true, openWorldHint: false },
+      _meta: {
+        ...WISHLIST_WIDGET_META,
+        "openai/toolInvocation/invoking": "Opening the gift list…",
+        "openai/toolInvocation/invoked": "Here's the gift list.",
+      },
+    },
+    async (args, extra) => {
+      const userId = requireUserId(extra);
+      const shareId = parseShareId(args.link);
+      if (!shareId) {
+        return { content: [{ type: "text", text: "That doesn't look like a WishlistGPT gift link." }], isError: true };
+      }
+      trackTool(extra, "mcp.open_gift_list", { share_id: shareId });
+      return giverResult(extra, shareId, userId, resolveOrigin(extra));
+    },
+  );
+
+  for (const release of [false, true]) {
+    server.registerTool(
+      release ? "release_gift" : "claim_gift",
+      {
+        title: release ? "Undo a claim" : "Claim a gift",
+        description: release
+          ? "Undo the user's own claim on an item of someone else's gift list, so others can buy it."
+          : "Mark an item on someone else's gift list as \"I'll get this\" so no other giver buys it too. Do this once the user has decided; the list owner won't see it.",
+        inputSchema: {
+          link: linkArg,
+          item_id: z.string().describe("Id of the item, from open_gift_list."),
+          ...(release
+            ? {}
+            : {
+                giver_name: z
+                  .string()
+                  .max(60)
+                  .optional()
+                  .describe('How other givers see the claim, e.g. "Grandma Sue". Ask if unknown; optional.'),
+              }),
+        },
+        outputSchema: { ...giverOutputSchema, outcome: z.string() },
+        annotations: { readOnlyHint: false, openWorldHint: false },
+        _meta: WISHLIST_WIDGET_META,
+      },
+      async (args, extra) => {
+        const userId = requireUserId(extra);
+        const shareId = parseShareId(args.link);
+        if (!shareId) {
+          return { content: [{ type: "text", text: "That doesn't look like a WishlistGPT gift link." }], isError: true };
+        }
+        const outcome = await setGiftClaim({
+          shareId,
+          itemId: args.item_id,
+          claimerKeyHash: hashClaimerKey(userClaimerKey(userId)),
+          claimerName: "giver_name" in args ? (args.giver_name as string | undefined) : undefined,
+          claimerUserId: userId,
+          release,
+        });
+        trackTool(extra, release ? "mcp.release_gift" : "mcp.claim_gift", { share_id: shareId, outcome });
+        const messages: Record<string, string> = {
+          claimed: "Claimed — nobody else will buy it. Give them the item's link to buy it.",
+          already_yours: "They had already claimed this one.",
+          taken: "Someone else already claimed this item — pick another.",
+          released: "Claim undone; others can buy it now.",
+          not_yours: "There was no claim of theirs on this item.",
+          not_found: "That item isn't on this list.",
+          owner: "This is their own list — they can't claim from it.",
+        };
+        const result = await giverResult(extra, shareId, userId, resolveOrigin(extra), messages[outcome]);
+        const ok = outcome === "claimed" || outcome === "already_yours" || outcome === "released";
+        return {
+          ...result,
+          structuredContent: { ...(result.structuredContent ?? {}), outcome },
+          isError: !ok || undefined,
+        };
+      },
+    );
+  }
 
   server.registerTool(
     "send_feedback",

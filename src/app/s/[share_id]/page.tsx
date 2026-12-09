@@ -1,116 +1,84 @@
-import { headers } from "next/headers";
+import type { Metadata } from "next";
+import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { createSupabaseServerClient } from "../../../lib/supabase/server";
-import { getSupabaseUserId } from "../../../server/auth/supabase";
-import { getPublicShareItems, isValidShareId, getActiveShareById } from "../../../server/shares";
-import { getProfileForUserAdmin } from "../../../server/profiles/store";
+import { getGiftList, type GiftList } from "../../../server/shares";
+import { GIVER_COOKIE, hashClaimerKey } from "../../../server/claims/store";
+import { getSiteUrl } from "../../../lib/siteUrl";
 import ShareViewTracker from "./ShareViewTracker";
-import SharePageClient from "./SharePageClient";
+import GiftListClient from "./GiftListClient";
 
 export const dynamic = "force-dynamic";
 
-type SharePageProps = {
-  params: Promise<{ share_id: string }>;
-  searchParams?: Promise<{ intent?: string }>;
-};
+type SharePageProps = { params: Promise<{ share_id: string }> };
+
+function listTitle(gift: GiftList): string {
+  return gift.owner_name ? `${gift.owner_name}’s ${gift.list_name}` : gift.list_name;
+}
+
+export async function generateMetadata({ params }: SharePageProps): Promise<Metadata> {
+  const { share_id: shareId } = await params;
+  const gift = await getGiftList({ shareId });
+  if (!gift) return { title: "Gift list — WishlistGPT", robots: { index: false } };
+  const title = listTitle(gift);
+  return {
+    title: `${title} — WishlistGPT`,
+    description: `${gift.items.length} gift ideas. Pick one and mark “I’ll get this” so nobody buys it twice.`,
+    // Personal lists travel by link; keep them out of search indexes.
+    robots: { index: false, follow: false },
+    alternates: { types: { "application/json": `/s/${gift.share_id}/list.json` } },
+  };
+}
 
 export default async function SharePage({ params }: SharePageProps) {
   const { share_id: shareId } = await params;
-  if (!isValidShareId(shareId)) {
-    notFound();
-  }
+  const giverKey = (await cookies()).get(GIVER_COOKIE)?.value;
+  const locale = (await headers()).get("accept-language")?.split(",")[0]?.trim() || "en-US";
+  const gift = await getGiftList({
+    shareId,
+    viewerKeyHash: giverKey ? hashClaimerKey(giverKey) : null,
+    locale,
+  });
+  if (!gift) notFound();
 
-  const requestHeaders = await headers();
-  const acceptLanguage = requestHeaders.get("accept-language");
-  const defaultLocale = acceptLanguage?.split(",")[0]?.trim() || "en-US";
-
-  const items = await getPublicShareItems(shareId);
-  if (!items) {
-    notFound();
-  }
-
-  // Get share to find owner
-  const share = await getActiveShareById(shareId);
-  if (!share) {
-    notFound();
-  }
-
-  // Get owner profile for display
-  const ownerProfile = await getProfileForUserAdmin(share.user_id);
-
-  // Check if current user is logged in
   const supabase = await createSupabaseServerClient();
-  const { data: claimsData } = await supabase.auth.getClaims();
-  const currentUserId = claimsData?.claims?.sub;
+  const { data } = await supabase.auth.getClaims();
+  const isOwner = data?.claims?.sub === gift.owner_user_id;
+  // The owner sees their list exactly as before anyone claimed anything.
+  const items = isOwner
+    ? gift.items.map((item) => ({ ...item, status: "available" as const, claimed_by: null }))
+    : gift.items;
 
-  // Check if current user is the owner
-  const isOwner = currentUserId === share.user_id;
-
-  // Get current list ref for this share
-  const { createListRef } = await import("../../../server/follows/store");
-  const currentListRef = createListRef(share.user_id);
-
-  // Get user profile and follows if logged in
-  let userProfile: { nickname: string } | null = null;
-  let follows: Array<{ list_ref: string; owner: { nickname: string } }> = [];
-  let followingCount = 0;
-  let isFollowing = false;
-
-  // Get locale: use user's preferred_language if logged in, otherwise use accept-language
-  let locale = defaultLocale;
-  if (currentUserId) {
-    const { getProfileForUser } = await import("../../../server/profiles/store");
-    const { DEFAULT_PROFILE_CONTEXT } = await import("../../../lib/profile");
-    const profile = await getProfileForUser(supabase, currentUserId);
-    if (profile) {
-      userProfile = {
-        nickname: profile.nickname,
-      };
-      locale = profile.preferred_language ?? DEFAULT_PROFILE_CONTEXT.preferred_language;
-    }
-
-    const { getFollowsForUser, checkFollow } = await import("../../../server/follows/store");
-    follows = await getFollowsForUser(supabase, currentUserId);
-    followingCount = follows.length;
-
-    // Check if current user is already following this list
-    isFollowing = await checkFollow(supabase, currentUserId, currentListRef);
-
-    return (
-      <>
-        <ShareViewTracker shareId={shareId} />
-        <SharePageClient
-          items={items}
-          shareId={shareId}
-          locale={locale}
-          ownerProfile={ownerProfile}
-          isLoggedIn={true}
-          isFollowing={isFollowing}
-          isOwner={isOwner}
-          userProfile={userProfile}
-          follows={follows}
-          followingCount={followingCount}
-          currentListRef={currentListRef}
-        />
-      </>
-    );
-  }
+  const title = listTitle(gift);
+  const pageUrl = `${getSiteUrl()}/s/${gift.share_id}`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: title,
+    url: pageUrl,
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "Product",
+        name: item.title,
+        ...(item.image ? { image: item.image } : {}),
+        ...(item.url ? { url: item.url } : {}),
+        ...(item.note ? { description: item.note } : {}),
+      },
+    })),
+  };
 
   return (
     <>
-      <ShareViewTracker shareId={shareId} />
-      <SharePageClient
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      {isOwner ? null : <ShareViewTracker shareId={gift.share_id} />}
+      <GiftListClient
+        shareId={gift.share_id}
+        title={title}
+        ownerName={gift.owner_name}
         items={items}
-        shareId={shareId}
-        locale={locale}
-        ownerProfile={ownerProfile}
-        isLoggedIn={false}
-        isFollowing={false}
-        isOwner={false}
-        userProfile={null}
-        follows={[]}
-        followingCount={0}
-        currentListRef={currentListRef}
+        isOwner={isOwner}
       />
     </>
   );

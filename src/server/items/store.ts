@@ -3,6 +3,7 @@ import { supabaseAdminFetch } from "../supabase/admin";
 export type ItemRecord = {
   id: string;
   user_id: string;
+  list_id: string;
   url_original: string;
   canonical_url: string | null;
   created_at: string;
@@ -40,6 +41,7 @@ export type ItemSort = "created_at.asc" | "created_at.desc";
 const ITEM_SELECT = [
   "id",
   "user_id",
+  "list_id",
   "url_original",
   "canonical_url",
   "created_at",
@@ -63,6 +65,7 @@ function resolveOrder(sort: ItemSort): string {
 
 export async function createOrTouchItem(params: {
   userId: string;
+  listId: string;
   url: string;
 }): Promise<ItemRecord> {
   const url = params.url.trim();
@@ -70,13 +73,14 @@ export async function createOrTouchItem(params: {
     throw new Error("url is required");
   }
   const now = new Date().toISOString();
-  const response = await supabaseAdminFetch("/rest/v1/items?on_conflict=user_id,url_original", {
+  const response = await supabaseAdminFetch("/rest/v1/items?on_conflict=list_id,url_original", {
     method: "POST",
     headers: {
       Prefer: "resolution=merge-duplicates,return=representation",
     },
     body: JSON.stringify({
       user_id: params.userId,
+      list_id: params.listId,
       url_original: url,
       updated_at: now,
       deleted_at: null,
@@ -98,6 +102,23 @@ export async function listItemsForUser(params: {
 }): Promise<ItemRecord[]> {
   const search = new URLSearchParams({
     user_id: `eq.${params.userId}`,
+    deleted_at: "is.null",
+    order: resolveOrder(params.sort ?? "created_at.desc"),
+    select: ITEM_SELECT,
+  });
+  const response = await supabaseAdminFetch(`/rest/v1/items?${search.toString()}`);
+  if (!response.ok) {
+    throw new Error(`Failed to list items: ${response.status}`);
+  }
+  return (await response.json()) as ItemRecord[];
+}
+
+export async function listItemsForList(params: {
+  listId: string;
+  sort?: ItemSort;
+}): Promise<ItemRecord[]> {
+  const search = new URLSearchParams({
+    list_id: `eq.${params.listId}`,
     deleted_at: "is.null",
     order: resolveOrder(params.sort ?? "created_at.desc"),
     select: ITEM_SELECT,

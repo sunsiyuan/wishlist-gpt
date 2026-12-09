@@ -6,9 +6,9 @@ export const WISHLIST_WIDGET_URI = "ui://widget/wishlist.html";
  * Self-contained HTML for the inline wishlist widget rendered by ChatGPT (Apps SDK).
  *
  * ChatGPT loads this document into a sandboxed iframe and exposes the tool result on
- * `window.openai.toolOutput`. The widget renders the display-ready items produced by the
- * `list_wishlist` / `add_to_wishlist` tools and drives actions back through the
- * `window.openai.callTool` bridge (no direct network calls, so no CORS/asset plumbing needed).
+ * `window.openai.toolOutput`. Two modes: the owner's lists (never any claim state — that's the
+ * surprise) and a friend's list opened as a giver (with claim / undo). Actions go back through
+ * `window.openai.callTool` (no direct network calls, so no CORS/asset plumbing needed).
  *
  * Design language "Crisp": neutral near-B/W, one accent (#FE2C55) used sparingly, uniform
  * radius, bold system sans. Deliberately quiet so it sits inside ChatGPT's canvas.
@@ -100,6 +100,22 @@ export const WISHLIST_WIDGET_HTML = /* html */ `<!DOCTYPE html>
   }
   .copy:hover { border-color: var(--fg); }
   .copy.done { border-color: var(--accent); color: var(--accent); cursor: default; }
+  .section + .section { margin-top: 22px; }
+  .note { font-size: 11px; color: var(--muted); font-style: italic; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .badge {
+    position: absolute; top: 8px; right: 8px; z-index: 2; border-radius: 999px; padding: 3px 8px;
+    font-size: 10.5px; font-weight: 800; background: var(--fg); color: var(--surface);
+  }
+  .badge.yours { background: var(--accent); color: #fff; }
+  .card.taken .thumb, .card.taken .body { opacity: .45; }
+  .claim {
+    margin-top: 6px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--fg);
+    border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .claim:hover { border-color: var(--fg); }
+  .claim.undo { color: var(--muted); font-weight: 600; }
+  .claim:disabled { opacity: .55; cursor: default; }
+  .sub { color: var(--muted); font-size: 12px; margin: -8px 2px 12px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -107,20 +123,32 @@ export const WISHLIST_WIDGET_HTML = /* html */ `<!DOCTYPE html>
 <div class="wrap" id="root"><div class="empty">Opening your wishlist…</div></div>
 <script>
 (function () {
+  // toolOutput shapes:
+  //   owner: { mode: "owner", lists: [{ name, share_url, items: [...] }] }   (no claim state, ever)
+  //   giver: { mode: "giver", share_url, list_name, owner_name, items: [{ ..., status, claimed_by }] }
   var root = document.getElementById("root");
+  var shareLinks = {}; // list name -> link created from this widget (mirrored to widgetState)
+  var busy = {};
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-
-  function getItems() {
-    var out = (window.openai && window.openai.toolOutput) || {};
-    return Array.isArray(out.items) ? out.items : [];
+  function out() { return (window.openai && window.openai.toolOutput) || {}; }
+  function state() { return (window.openai && window.openai.widgetState) || {}; }
+  function saveState(patch) {
+    if (!window.openai || !window.openai.setWidgetState) return;
+    var next = {}, prev = state(), k;
+    for (k in prev) next[k] = prev[k];
+    for (k in patch) next[k] = patch[k];
+    try { window.openai.setWidgetState(next); } catch (e) {}
+  }
+  function sc(res) {
+    return (res && (res.structuredContent || (res.result && res.result.structuredContent))) || res || {};
   }
 
-  function cardHtml(item) {
+  function cardHtml(item, giver) {
     var url = item.url || "#";
     var mono = esc((item.domain || "?").charAt(0).toUpperCase());
     var fav = item.logo
@@ -129,112 +157,118 @@ export const WISHLIST_WIDGET_HTML = /* html */ `<!DOCTYPE html>
     var img = item.image
       ? '<img class="thumb" src="' + esc(item.image) + '" alt="" loading="lazy" onerror="this.style.display=&quot;none&quot;" />'
       : "";
-    var merchant = item.domain ? '<span class="merchant">' + esc(item.domain) + "</span>" : "";
-    var opts = item.options ? '<span class="opts">' + esc(item.options) + "</span>" : "";
-    var price = item.price ? '<span class="price">' + esc(item.price) + "</span>" : "";
+    var badge = "", action = "", cls = "card";
+    if (giver) {
+      if (item.status === "claimed") {
+        cls += " taken";
+        badge = '<span class="badge">Taken</span>';
+      } else if (item.status === "yours") {
+        badge = '<span class="badge yours">You\u2019re getting this</span>';
+        action = '<button class="claim undo" data-release="' + esc(item.id) + '">Undo</button>';
+      } else {
+        action = '<button class="claim" data-claim="' + esc(item.id) + '">I\u2019ll get this</button>';
+      }
+    }
     return (
-      '<a class="card" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
-      '<div class="thumb-wrap">' + fav + '<div class="thumb-mono">' + mono + "</div>" + img + "</div>" +
-      '<div class="body">' + merchant +
+      '<div class="' + cls + '">' +
+      '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none">' +
+      '<div class="thumb-wrap">' + fav + badge + '<div class="thumb-mono">' + mono + "</div>" + img + "</div></a>" +
+      '<div class="body">' +
+      (item.domain ? '<span class="merchant">' + esc(item.domain) + "</span>" : "") +
       '<span class="name">' + esc(item.title || "Untitled item") + "</span>" +
-      opts +
-      price +
-      "</div></a>"
+      (item.options ? '<span class="opts">' + esc(item.options) + "</span>" : "") +
+      (item.note ? '<span class="note">\u201c' + esc(item.note) + "\u201d</span>" : "") +
+      (item.price ? '<span class="price">' + esc(item.price) + "</span>" : "") +
+      action + "</div></div>"
     );
   }
 
-  // The share link is kept here (and mirrored to widgetState) so it survives the host's
-  // re-renders — the share bar is rebuilt from this when ChatGPT re-renders the widget.
-  var sharedLink = null;
+  function shareBarHtml(link, key) {
+    return (
+      '<div class="sharebar"><div class="meta"><span class="lbl">Gift link \u00b7 anyone can open it, no sign-up</span>' +
+      '<a class="url" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' + esc(link) + "</a></div>" +
+      '<button class="copy" data-copy="' + esc(key) + '" type="button">Copy</button></div>'
+    );
+  }
 
-  function currentShareLink() {
-    if (sharedLink) return sharedLink;
-    var st = (window.openai && window.openai.widgetState) || {};
-    return st.shareUrl || null;
+  function ownerSection(list) {
+    var link = list.share_url || shareLinks[list.name] || (state().shareLinks || {})[list.name] || null;
+    var n = list.items.length;
+    var head =
+      '<div class="head"><div class="title">' + esc(list.name) + ' <span class="count">\u00b7 ' + n +
+      " item" + (n === 1 ? "" : "s") + "</span></div>" +
+      (link ? "" : '<button class="share" data-share="' + esc(list.name) + '">Share list</button>') + "</div>";
+    var grid = n
+      ? '<div class="grid">' + list.items.map(function (it) { return cardHtml(it, false); }).join("") + "</div>"
+      : '<div class="empty">Nothing here yet \u2014 <b>ask me to add something</b>.</div>';
+    return '<div class="section">' + head + grid + (link ? shareBarHtml(link, list.name) : "") + "</div>";
+  }
+
+  function giverView(o) {
+    var who = o.owner_name ? esc(o.owner_name) + "\u2019s " : "";
+    var head = '<div class="head"><div class="title">' + who + esc(o.list_name) + "</div></div>" +
+      '<div class="sub">Tap \u201cI\u2019ll get this\u201d so nobody buys it twice. ' +
+      (o.owner_name ? esc(o.owner_name) : "They") + " won\u2019t see who.</div>";
+    var items = o.items || [];
+    return head + (items.length
+      ? '<div class="grid">' + items.map(function (it) { return cardHtml(it, true); }).join("") + "</div>"
+      : '<div class="empty">This list is empty for now.</div>');
   }
 
   function render() {
-    var items = getItems();
-    if (!items.length) {
-      root.innerHTML =
-        '<div class="empty"><b>Save a product</b> you like from our chat — or paste a link.</div>';
-      return;
+    var o = out();
+    if (o.mode === "giver") {
+      root.innerHTML = giverView(o);
+    } else {
+      var lists = Array.isArray(o.lists) ? o.lists : [];
+      root.innerHTML = lists.length
+        ? lists.map(ownerSection).join("")
+        : '<div class="empty"><b>Start a list</b> \u2014 tell me what you (or your kids) would love.</div>';
     }
-    var count = items.length;
-    var link = currentShareLink();
-    var shareBar = link
-      ? '<div class="sharebar">' +
-        '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle>' +
-        '<line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>' +
-        '<div class="meta"><span class="lbl">Share link</span>' +
-        '<a class="url" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' + esc(link) + "</a></div>" +
-        '<button class="copy" id="copy-btn" type="button">Copy</button>' +
-        "</div>"
-      : "";
-    var head =
-      '<div class="head"><div class="title">Your wishlist <span class="count">· ' + count +
-      " item" + (count === 1 ? "" : "s") + '</span></div>' +
-      '<button class="share" id="share-btn">' + (link ? "Shared ✓" : "Share list") + "</button></div>";
-    root.innerHTML =
-      "<div>" + head + '<div class="grid">' + items.map(cardHtml).join("") + "</div>" + shareBar + "</div>";
+    bind();
+  }
 
-    var btn = document.getElementById("share-btn");
-    if (btn) {
+  function bind() {
+    Array.prototype.forEach.call(root.querySelectorAll("[data-share]"), function (btn) {
       btn.addEventListener("click", function () {
+        var name = btn.getAttribute("data-share");
         if (!window.openai || !window.openai.callTool) return;
-        btn.disabled = true;
-        btn.textContent = "Sharing…";
-        Promise.resolve(window.openai.callTool("share_wishlist", {}))
-          .then(function (res) {
-            var sc =
-              (res && (res.structuredContent || (res.result && res.result.structuredContent))) ||
-              res ||
-              {};
-            var url = sc.share_url || (res && res.share_url) || null;
-            if (url) {
-              sharedLink = url;
-              if (window.openai && window.openai.setWidgetState) {
-                var prev = window.openai.widgetState || {};
-                var next = {};
-                for (var k in prev) next[k] = prev[k];
-                next.shareUrl = url;
-                try { window.openai.setWidgetState(next); } catch (e) {}
-              }
-            }
-            render();
-          })
-          .catch(function () {
-            btn.textContent = "Share list";
-            btn.disabled = false;
-          });
-      });
-    }
-
-    var copyBtn = document.getElementById("copy-btn");
-    if (copyBtn) {
-      copyBtn.addEventListener("click", function () {
-        var url = currentShareLink();
-        if (!url) return;
-        var done = function () {
-          copyBtn.textContent = "Copied ✓";
-          copyBtn.className = "copy done";
-          setTimeout(function () {
-            copyBtn.textContent = "Copy";
-            copyBtn.className = "copy";
-          }, 1600);
-        };
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(url).then(done, function () { window.open(url, "_blank"); });
-          } else {
-            window.open(url, "_blank");
+        btn.disabled = true; btn.textContent = "Sharing\u2026";
+        Promise.resolve(window.openai.callTool("share_wishlist", { list: name })).then(function (res) {
+          var url = sc(res).share_url;
+          if (url) {
+            shareLinks[name] = url;
+            var links = state().shareLinks || {}; links[name] = url; saveState({ shareLinks: links });
           }
-        } catch (e) {
-          window.open(url, "_blank");
-        }
+          render();
+        }).catch(function () { btn.disabled = false; btn.textContent = "Share list"; });
       });
-    }
+    });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-copy]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var a = btn.parentNode.querySelector(".url"); var url = a && a.getAttribute("href");
+        if (!url) return;
+        var done = function () { btn.textContent = "Copied \u2713"; btn.className = "copy done";
+          setTimeout(function () { btn.textContent = "Copy"; btn.className = "copy"; }, 1600); };
+        try { navigator.clipboard.writeText(url).then(done, function () { window.open(url, "_blank"); }); }
+        catch (e) { window.open(url, "_blank"); }
+      });
+    });
+    ["claim", "release"].forEach(function (kind) {
+      Array.prototype.forEach.call(root.querySelectorAll("[data-" + kind + "]"), function (btn) {
+        btn.addEventListener("click", function () {
+          var id = btn.getAttribute("data-" + kind), o = out();
+          if (busy[id] || !window.openai || !window.openai.callTool) return;
+          busy[id] = true; btn.disabled = true;
+          var tool = kind === "claim" ? "claim_gift" : "release_gift";
+          Promise.resolve(window.openai.callTool(tool, { link: o.share_url, item_id: id })).then(function (res) {
+            var r = sc(res);
+            if (r && Array.isArray(r.items)) { o.items = r.items; }
+            busy[id] = false; render();
+          }).catch(function () { busy[id] = false; btn.disabled = false; });
+        });
+      });
+    });
   }
 
   render();

@@ -3,7 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdminFetch } from "../supabase/admin";
 import { checkFollow, parseListRef } from "./store";
-import { getActiveShare } from "../shares";
+import { getActiveSharesForUser } from "../shares";
 import type { ItemRecord } from "../items/store";
 
 const ITEM_SELECT = [
@@ -72,6 +72,5 @@ export async function checkSharingEnabled(listRef: string): Promise<boolean> {
     return false;
   }
 
-  const activeShare = await getActiveShare(parsed.ownerUserId);
-  return activeShare !== null;
+  return (await getActiveSharesForUser(parsed.ownerUserId)).size > 0;
 }

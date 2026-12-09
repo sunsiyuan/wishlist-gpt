@@ -22,6 +22,7 @@ import { rehostItemImage } from "./imageIngest";
  */
 export async function addItemForUser(params: {
   userId: string;
+  listId: string;
   url: string;
   hints?: Record<string, unknown>;
 }): Promise<ItemRecord> {
@@ -29,7 +30,7 @@ export async function addItemForUser(params: {
   const trimmedUrl = params.url.trim();
   const hints = params.hints ?? {};
 
-  const item = await createOrTouchItem({ userId, url: params.url });
+  const item = await createOrTouchItem({ userId, listId: params.listId, url: params.url });
 
   // Fill canonical_url if missing (fill-only, tracking params stripped).
   let current = item;
