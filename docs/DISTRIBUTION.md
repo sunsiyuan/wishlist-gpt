@@ -70,7 +70,7 @@ YouTube Shorts / TikTok 可以作为第四个选项，前提是已经有一条�
 - 首页定位放宽到所有送礼场景（用户提出：不只是家人）。
 - 精选页上线：`/gifts/american-mahjong-sets`（合作伙伴 Kervalia，kervaliamahjong.com），挑选指南 + 3 款套装，标明合作关系，链接 `rel=sponsored`。数据源 `src/content/picks.ts`，商品信息读自对方官网，价格带日期。
 - 商家提交入口 `/gifts/submit` 上线，提交内容推到 Telegram。
-- 佣金：Kervalia 已装 UpPromote（目前只对顾客开放积分和推荐返利）。**待办：请对方在 UpPromote 给 WishlistGPT 建 affiliate 账号，把追踪链接给我们**，替换 `PARTNERS.kervalia.link`。在那之前先用 UTM（utm_source=wishlistgpt），对方在 Shopify 后台能看到流量。
+- 佣金：**Kervalia 联盟账号 12-09 开通，10%**。精选页所有 Kervalia 链接已带 `sca_ref`（同时保留 UTM），实测 UpPromote 会写下带我们 ID 的 cookie，有效期约 30 天。联盟后台 af.uppromote.com/kervalia，凭据在 `~/.config/wishlistgpt/kervalia-uppromote.env`（不进仓库）。
 - 之后：分享页的"Buy it"对合作商家商品也走追踪链接，用户清单里的合作商品同样能产生佣金。
 - 下一步：外链（复用 HaryAI 的 `haryai-geo/backlinks/` 工具）。
 
