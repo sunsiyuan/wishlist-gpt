@@ -141,28 +141,31 @@ function firstHeader(value: string | string[] | undefined): string | undefined {
  */
 export function registerWishlistApp(server: McpServer): void {
   const resourceDomains = widgetResourceDomains();
+  // Sent both on the resource listing and on the resources/read contents item — ChatGPT applies
+  // the sandbox CSP from the contents; without it the iframe falls back to img-src 'self' data:.
+  const widgetMeta = {
+    "openai/widgetDescription": "An interactive grid of the user's saved wishlist items.",
+    "openai/widgetPrefersBorder": true,
+    // Sandbox CSP: allow cover images (Supabase Storage) + merchant favicons (Google).
+    // Set in both the OpenAI-specific (snake_case) and MCP Apps standard (camelCase) forms.
+    "openai/widgetCSP": {
+      connect_domains: [],
+      resource_domains: resourceDomains,
+    },
+    ui: {
+      csp: {
+        connectDomains: [],
+        resourceDomains,
+      },
+    },
+  };
   server.registerResource(
     "wishlist-widget",
     WISHLIST_WIDGET_URI,
     {
       title: "Wishlist",
       mimeType: WIDGET_MIME_TYPE,
-      _meta: {
-        "openai/widgetDescription": "An interactive grid of the user's saved wishlist items.",
-        "openai/widgetPrefersBorder": true,
-        // Sandbox CSP: allow cover images (Supabase Storage) + merchant favicons (Google).
-        // Set in both the OpenAI-specific (snake_case) and MCP Apps standard (camelCase) forms.
-        "openai/widgetCSP": {
-          connect_domains: [],
-          resource_domains: resourceDomains,
-        },
-        ui: {
-          csp: {
-            connectDomains: [],
-            resourceDomains,
-          },
-        },
-      },
+      _meta: widgetMeta,
     },
     async () => ({
       contents: [
@@ -170,6 +173,7 @@ export function registerWishlistApp(server: McpServer): void {
           uri: WISHLIST_WIDGET_URI,
           mimeType: WIDGET_MIME_TYPE,
           text: WISHLIST_WIDGET_HTML,
+          _meta: widgetMeta,
         },
       ],
     }),
