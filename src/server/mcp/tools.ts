@@ -43,9 +43,11 @@ const WIDGET_MIME_TYPE = "text/html+skybridge";
 // Merchant favicons are always served from Google's favicon service; cover images are re-hosted
 // to Supabase Storage. The widget sandbox CSP must allowlist both so images render.
 const FAVICON_HOST = "https://www.google.com";
+// Google's favicon service redirects to its gstatic CDN, which must be allowed too.
+const FAVICON_CDN = "https://*.gstatic.com";
 
 function widgetResourceDomains(): string[] {
-  const domains = [FAVICON_HOST];
+  const domains = [FAVICON_HOST, FAVICON_CDN];
   try {
     if (process.env.SUPABASE_URL) {
       domains.unshift(new URL(process.env.SUPABASE_URL).origin);
