@@ -76,6 +76,14 @@ YouTube Shorts / TikTok 可以作为第四个选项，前提是已经有一条�
 
 **怎么维护**：加或改指南时只改 `src/content/guides.ts`，上线后跑 `npm run indexnow -- /guides/<slug>` 和 `node scripts/gsc-request-indexing.mjs <url>`（Google 每天大约 10 个名额）。
 
+## Gift Launch 测试（2026-12-10 上线）
+
+launch.wishlistgpt.com：商家自助提交礼物商品，立即发布。店铺网站挂我们的 badge（检查商品所在域名的首页，或商家指定的同域名页面），我们给 dofollow 链接、页面收录、进 sitemap；没挂或者挂的是 nofollow，页面就 noindex，链接也是 nofollow。每天的 cron 会重新检查。质量门槛：商品页打得开、图片能下载并转存、价格、描述至少 80 字，每家店最多 5 个。
+- 目的：拿商家网站的回链（主站权重），顺带把流量引回"加进礼物清单"。
+- 怎么来人：把 launch 站提交到 SEO agent 照着跑的 dofollow 目录清单（GitHub awesome 列表、博客），llms.txt 也写上。
+- **看什么、什么时候停：** 从第一次上清单那天算起 3 周内，经过验证的 badge（dofollow）提交不到 10 个，就停：下线子域名，删表。
+- 风险：链接交换。最可能的结果是 Google 不计这些链接；最坏是因为给低质量商店出链收到人工处罚。放子域名、设门槛就是为了这个。
+
 ## 现在要做的决定
 - 阶段 0 的第 2、3 项（内容页 + 外链），要不要现在就让我开始做？它们不依赖上架，越早开始越早积累。
 - 第 4 项的 10 个家庭，需要你来找人。

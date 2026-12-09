@@ -1,7 +1,7 @@
 import { launchUrl } from "../../../lib/launch";
 import { listLaunches } from "../../../server/launch/store";
 
-export const revalidate = 3600;
+export const revalidate = 300;
 
 // Served as launch.wishlistgpt.com/sitemap.xml. Only badge-verified products are indexable.
 export async function GET() {
