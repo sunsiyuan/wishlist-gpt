@@ -17,5 +17,9 @@ export type ListedOnBadge = {
 };
 
 export const LISTED_ON: readonly ListedOnBadge[] = [
+  {site: "easylaunch.dev", href: "https://easylaunch.dev/ai/wishlistgpt", src: "https://easylaunch.dev/badge/easylaunch-badge-light.svg", alt: "Featured on EasyLaunch", w: 188, h: 56},
+  {site: "lemonlaunch.dev", href: "https://lemonlaunch.dev/ai/wishlistgpt", src: "https://lemonlaunch.dev/badge/lemonlaunch-badge-light.svg", alt: "Featured on LemonLaunch", w: 188, h: 56},
+  {site: "easydofollow.dev", href: "https://easydofollow.dev/ai/wishlistgpt", src: "https://easydofollow.dev/badge/easydofollow-badge-light.svg", alt: "Featured on EasyDoFollow", w: 188, h: 56},
+  {site: "skylaun.ch", href: "https://skylaun.ch/ai/wishlistgpt", src: "https://skylaun.ch/badge/skylaunch-badge-light.svg", alt: "Featured on Sky Launch", w: 188, h: 56},
   {site: "wallof.tools", href: "https://wallof.tools/ai/wishlistgpt", src: "https://wallof.tools/badge/toolwall-badge-light.svg", alt: "Featured on Wall of Tools", w: 188, h: 56},
 ];
