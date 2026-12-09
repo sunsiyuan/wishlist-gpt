@@ -1,0 +1,35 @@
+{
+  "name": "WishlistGPT",
+  "url": "https://wishlistgpt.com",
+  "email": "brocoin4real+wishlistgpt@gmail.com",
+  "maker": "Siyuan Sun",
+  "company": "JustOG, Inc.",
+  "pricing": "Free",
+  "categories": ["AI", "Productivity", "Shopping", "Lifestyle"],
+  "tags": ["gift list", "wishlist", "gift registry", "secret santa", "birthday", "christmas", "chatgpt", "chatgpt plugin", "mcp", "gifts"],
+  "tagline_40": "Gift lists made in ChatGPT",
+  "tagline_60": "Gift lists made in ChatGPT, no duplicate gifts",
+  "tagline_80": "Make gift lists in ChatGPT; friends claim gifts with one link, no sign-up",
+  "desc_150": "Make gift lists in ChatGPT and share one link. Friends and family claim what they'll buy, no account needed, so nobody buys the same gift twice.",
+  "desc_250": "WishlistGPT turns ChatGPT into a gift list: save products as you chat, one list per person or occasion. Send one link; anyone opens it in a browser, taps “I’ll get this”, and nobody buys the same gift twice. You never see who got what.",
+  "desc_long": "WishlistGPT is a ChatGPT plugin for gift lists. Ask ChatGPT to start a list (“Mia’s Christmas”, “Birthday 2027”, “Secret Santa”) and add products as you find them; the photo and price come along. Ask for the gift link and send it to friends and family. They open it in any browser — no app, no account — and tap “I’ll get this” so nobody buys the same thing twice. Claims are hidden from the list owner, so gifts stay a surprise. Givers can also paste the link into ChatGPT and ask what to get within a budget.",
+  "features": [
+    "Make and edit gift lists by chatting in ChatGPT",
+    "One list per person or occasion: birthdays, holidays, Secret Santa, weddings",
+    "One shareable gift link per list",
+    "Friends and family claim items without an account",
+    "Claims are hidden from the list owner — gifts stay a surprise",
+    "Givers can ask ChatGPT what to get from the list",
+    "Works with products from any store"
+  ],
+  "logo": "assets/logo-512.png",
+  "screenshot": "assets/screenshot-1280x800.png",
+  "intro_md": "## What WishlistGPT is\n\nA gift list you make by chatting in ChatGPT, and a link anyone can use.\n\n## How it works\n\n1. Add WishlistGPT to ChatGPT and say “start a list called Mia’s Christmas and add the LEGO Classic box”.\n2. Ask for the gift link and send it to friends and family.\n3. They open it in any browser, tap “I’ll get this”, and buy from the store’s own page. Nobody buys the same thing twice, and you never see who got what.\n\n## Who it’s for\n\nAnyone who gets asked “what do you want?” — birthdays, the holidays, Secret Santa, small weddings, and parents sharing kids’ lists with grandparents.",
+  "maker_note": "Every December someone in the family buys the same LEGO set as someone else. Gift-list apps fix that, but relatives have to sign up, and many never do. WishlistGPT lets you make the list where you already ask for ideas — ChatGPT — and gives everyone else a plain link with one button.",
+  "qa": {
+    "audience": "People who get asked what they want for birthdays and holidays, Secret Santa groups, couples with small weddings, and parents sharing kids’ lists with relatives.",
+    "problem": "Duplicate gifts happen because nobody can see what others are buying, and most list apps make every giver create an account.",
+    "solution": "Lists made in ChatGPT, shared as one link; givers mark “I’ll get this” without signing up, hidden from the person receiving.",
+    "different": "No account for givers, claims hidden from the owner, and the list is made inside ChatGPT, where people already ask for gift ideas."
+  }
+}

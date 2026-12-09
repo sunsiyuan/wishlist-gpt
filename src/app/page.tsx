@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AddToChatGpt } from "./AddToChatGpt";
+import ListedOn from "./components/ListedOn";
 import { getChatGptAppUrl } from "../lib/chatgpt";
 import { getSiteUrl } from "../lib/siteUrl";
 
@@ -95,7 +96,8 @@ export default function HomePage() {
   );
 
   return (
-    <div className="homepage-glow min-h-screen bg-background dark:bg-background-dark text-primary dark:text-primary-dark">
+    <div className="homepage-glow min-h-screen flex flex-col bg-background dark:bg-background-dark text-primary dark:text-primary-dark">
+      <ListedOn />
       <div className="mx-auto w-full max-w-5xl px-5 sm:px-8">
         <header className="flex items-center justify-between py-5">
           <div className="flex items-center gap-2">
