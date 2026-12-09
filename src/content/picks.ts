@@ -13,12 +13,14 @@ export type Partner = {
   link: (path: string) => string;
 };
 
-// Until the partner issues an affiliate link (UpPromote), plain UTM links let them see our traffic.
+// Kervalia's UpPromote affiliate ref (10% of sale, since 2026-12-09) rides on every link; the UTM
+// tags keep our traffic visible in their Shopify analytics too.
 export const PARTNERS: Record<string, Partner> = {
   kervalia: {
     name: "Kervalia",
     site: "https://kervaliamahjong.com",
-    link: (path) => `https://kervaliamahjong.com${path}?utm_source=wishlistgpt&utm_medium=referral&utm_campaign=gift-picks`,
+    link: (path) =>
+      `https://kervaliamahjong.com${path}?sca_ref=12927132.t4yC3ywz4qk&utm_source=wishlistgpt&utm_medium=referral&utm_campaign=gift-picks`,
   },
 };
 
