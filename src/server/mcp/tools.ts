@@ -537,7 +537,7 @@ export function registerWishlistApp(server: McpServer): void {
     const available = gift.items.filter((item) => item.status === "available").length;
     const summary =
       text ??
-      `${gift.owner_name ? `${gift.owner_name}'s ` : ""}"${gift.list_name}": ${gift.items.length} items, ${available} still available.`;
+      `"${gift.list_name}"${gift.owner_name ? ` from ${gift.owner_name}` : ""}: ${gift.items.length} items, ${available} still available.`;
     return {
       content: [{ type: "text" as const, text: summary }],
       structuredContent: {

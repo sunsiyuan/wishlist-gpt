@@ -1,7 +1,7 @@
 import "server-only";
 
 // Versioned: ChatGPT caches widget templates by URI, so bump it whenever the toolOutput shape changes.
-export const WISHLIST_WIDGET_URI = "ui://widget/wishlist-v2.html";
+export const WISHLIST_WIDGET_URI = "ui://widget/wishlist-v3.html";
 
 /**
  * Self-contained HTML for the inline wishlist widget rendered by ChatGPT (Apps SDK).
@@ -206,8 +206,8 @@ export const WISHLIST_WIDGET_HTML = /* html */ `<!DOCTYPE html>
   }
 
   function giverView(o) {
-    var who = o.owner_name ? esc(o.owner_name) + "\u2019s " : "";
-    var head = '<div class="head"><div class="title">' + who + esc(o.list_name) + "</div></div>" +
+    var from = o.owner_name ? ' <span class="count">\u00b7 from ' + esc(o.owner_name) + "</span>" : "";
+    var head = '<div class="head"><div class="title">' + esc(o.list_name) + from + "</div></div>" +
       '<div class="sub">Tap \u201cI\u2019ll get this\u201d so nobody buys it twice. ' +
       (o.owner_name ? esc(o.owner_name) : "They") + " won\u2019t see who.</div>";
     var items = o.items || [];

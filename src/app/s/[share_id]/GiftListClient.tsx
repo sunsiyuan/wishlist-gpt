@@ -56,6 +56,9 @@ export default function GiftListClient({ shareId, title, ownerName, items: initi
           WishlistGPT
         </a>
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight">{title}</h1>
+        {ownerName && !isOwner ? (
+          <p className="mt-1 text-sm font-semibold text-secondary dark:text-secondary-dark">from {ownerName}</p>
+        ) : null}
         {isOwner ? (
           <p className="mt-2 text-secondary dark:text-secondary-dark">
             This is your list, as your family sees it. What they’ve claimed stays hidden from you — so gifts stay a surprise.

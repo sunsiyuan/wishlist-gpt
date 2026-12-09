@@ -12,8 +12,10 @@ export const dynamic = "force-dynamic";
 
 type SharePageProps = { params: Promise<{ share_id: string }> };
 
+// List names often carry their own possessive ("Leo's Birthday"), so the owner is credited
+// separately ("from Anna") rather than prefixed.
 function listTitle(gift: GiftList): string {
-  return gift.owner_name ? `${gift.owner_name}’s ${gift.list_name}` : gift.list_name;
+  return gift.owner_name ? `${gift.list_name}, from ${gift.owner_name}` : gift.list_name;
 }
 
 export async function generateMetadata({ params }: SharePageProps): Promise<Metadata> {
@@ -75,7 +77,7 @@ export default async function SharePage({ params }: SharePageProps) {
       {isOwner ? null : <ShareViewTracker shareId={gift.share_id} />}
       <GiftListClient
         shareId={gift.share_id}
-        title={title}
+        title={gift.list_name}
         ownerName={gift.owner_name}
         items={items}
         isOwner={isOwner}

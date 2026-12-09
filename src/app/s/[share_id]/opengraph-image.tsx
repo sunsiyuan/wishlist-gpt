@@ -9,7 +9,8 @@ export const contentType = "image/png";
 export default async function ShareOpengraphImage({ params }: { params: Promise<{ share_id: string }> }) {
   const { share_id: shareId } = await params;
   const gift = await getGiftList({ shareId });
-  const title = gift ? (gift.owner_name ? `${gift.owner_name}’s ${gift.list_name}` : gift.list_name) : "A gift list";
+  const title = gift?.list_name ?? "A gift list";
+  const from = gift?.owner_name ? `from ${gift.owner_name} · ` : "";
   const count = gift?.items.length ?? 0;
   return new ImageResponse(
     (
@@ -34,7 +35,7 @@ export default async function ShareOpengraphImage({ params }: { params: Promise<
           {title}
         </div>
         <div style={{ fontSize: 36, color: "#9A9AA0", marginTop: 30, display: "flex" }}>
-          {count > 0 ? `${count} gift idea${count === 1 ? "" : "s"} · ` : ""}tap “I’ll get this” so nobody buys it twice
+          {from}{count > 0 ? `${count} gift idea${count === 1 ? "" : "s"} · ` : ""}tap “I’ll get this” so nobody buys it twice
         </div>
       </div>
     ),
