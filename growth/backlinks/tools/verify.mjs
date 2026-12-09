@@ -1,0 +1,12 @@
+import { chromium } from "playwright-core";
+const [host, btnText, port] = process.argv.slice(2);
+const b = await chromium.connectOverCDP(`http://127.0.0.1:${port || 9222}`);
+const p = b.contexts()[0].pages().filter(x => x.url().includes(host)).pop();
+await p.bringToFront();
+await p.getByText(btnText, { exact: true }).first().click();
+await p.waitForTimeout(12000);
+console.log(p.url());
+const t = (await p.evaluate(() => document.body.innerText)).replace(/\n{2,}/g, "\n");
+console.log(t.slice(0, 900));
+await p.screenshot({ path: `verify-${host}.png` });
+process.exit(0);
