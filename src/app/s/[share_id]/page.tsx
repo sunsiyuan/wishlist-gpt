@@ -19,10 +19,10 @@ function listTitle(gift: GiftList): string {
 export async function generateMetadata({ params }: SharePageProps): Promise<Metadata> {
   const { share_id: shareId } = await params;
   const gift = await getGiftList({ shareId });
-  if (!gift) return { title: "Gift list — WishlistGPT", robots: { index: false } };
+  if (!gift) return { title: "Gift list", robots: { index: false } };
   const title = listTitle(gift);
   return {
-    title: `${title} — WishlistGPT`,
+    title,
     description: `${gift.items.length} gift ideas. Pick one and mark “I’ll get this” so nobody buys it twice.`,
     // Personal lists travel by link; keep them out of search indexes.
     robots: { index: false, follow: false },
