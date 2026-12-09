@@ -6,11 +6,13 @@ import {
   resolveClientRedirectUris,
 } from "../../../../server/oauth/clients";
 import { REFRESH_TOKEN_TTL_SECONDS } from "../../../../server/oauth/config";
-import { findValidRefreshToken, insertRefreshToken } from "../../../../server/oauth/refresh-store";
+import { extendRefreshToken, findValidRefreshToken, insertRefreshToken } from "../../../../server/oauth/refresh-store";
 import { generateRefreshToken, hashToken, verifyPkceS256 } from "../../../../server/oauth/tokens";
 
-function jsonError(message: string, status = 400) {
-  return NextResponse.json({ error: "invalid_request", error_description: message }, { status });
+// RFC 6749 §5.2: a bad/expired code, verifier or refresh token is `invalid_grant` — that's the
+// code clients (ChatGPT) treat as "re-authorize the user"; anything else surfaces as a tool error.
+function jsonError(message: string, status = 400, error = "invalid_request") {
+  return NextResponse.json({ error, error_description: message }, { status });
 }
 
 export async function POST(request: NextRequest) {
@@ -58,7 +60,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (!record) {
-      return jsonError("invalid or expired code", 400);
+      return jsonError("invalid or expired code", 400, "invalid_grant");
     }
 
     // PKCE (RFC 7636): if the authorization request bound a code_challenge, a matching
@@ -68,7 +70,7 @@ export async function POST(request: NextRequest) {
         return jsonError("code_verifier is required", 400);
       }
       if (!verifyPkceS256(codeVerifier, record.code_challenge)) {
-        return jsonError("invalid code_verifier", 400);
+        return jsonError("invalid code_verifier", 400, "invalid_grant");
       }
     }
 
@@ -114,8 +116,14 @@ export async function POST(request: NextRequest) {
     });
 
     if (!record) {
-      return jsonError("invalid or expired refresh_token", 400);
+      return jsonError("invalid or expired refresh_token", 400, "invalid_grant");
     }
+
+    // Sliding expiry: an actively used connection never lapses; only 30 idle days force a re-login.
+    await extendRefreshToken({
+      refreshTokenHash,
+      expiresAt: new Date(Date.now() + REFRESH_TOKEN_TTL_SECONDS * 1000).toISOString(),
+    });
 
     const accessToken = createAccessToken({
       userId: record.user_id,

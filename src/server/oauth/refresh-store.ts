@@ -43,3 +43,19 @@ export async function findValidRefreshToken(params: {
   const data = (await response.json()) as RefreshTokenRecord[];
   return data[0] ?? null;
 }
+
+/** Sliding expiry: push a refresh token's expiry forward each time it is used. */
+export async function extendRefreshToken(params: {
+  refreshTokenHash: string;
+  expiresAt: string;
+}): Promise<void> {
+  const search = new URLSearchParams({ refresh_token_hash: `eq.${params.refreshTokenHash}` });
+  const response = await supabaseAdminFetch(`/rest/v1/oauth_tokens?${search.toString()}`, {
+    method: "PATCH",
+    headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({ expires_at: params.expiresAt }),
+  });
+  if (!response.ok) {
+    throw new Error(`Failed to extend refresh token: ${response.status}`);
+  }
+}
