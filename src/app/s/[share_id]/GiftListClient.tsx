@@ -170,7 +170,7 @@ export default function GiftListClient({ shareId, title, ownerName, items: initi
 
         <footer className="mt-14 border-t border-border dark:border-border-dark pt-6 text-sm text-secondary dark:text-secondary-dark flex flex-col gap-3">
           <p>
-            <a href="/" className="font-bold text-primary dark:text-primary-dark">Make a list like this</a> for yourself or your kids — right inside ChatGPT or Claude.
+            <a href="/" className="font-bold text-primary dark:text-primary-dark">Make a list like this</a> for yourself or your kids — right inside ChatGPT.
           </p>
           <p className="text-xs">
             For AI assistants: this page lists gift ideas and which are already taken. A machine-readable copy is at{" "}

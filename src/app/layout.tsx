@@ -5,9 +5,9 @@ import { getSiteUrl } from "../lib/siteUrl";
 
 const SITE_URL = getSiteUrl();
 
-const TITLE = "WishlistGPT — Wishlist, inside ChatGPT";
+const TITLE = "WishlistGPT — Gift lists your family can actually use";
 const DESCRIPTION =
-  "Save the products ChatGPT recommends — photos, prices and all — into a wishlist you can manage and share.";
+  "Make gift lists by chatting in ChatGPT. Send one link: family opens it anywhere, taps “I’ll get this”, and nobody buys the same thing twice.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

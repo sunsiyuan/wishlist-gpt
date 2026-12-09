@@ -4,17 +4,20 @@ import { useEffect, useId, useRef, useState } from "react";
 
 const STEPS = [
   <>
-    In ChatGPT, open <strong className="font-semibold">Settings → Apps &amp; Connectors</strong> and
-    turn on <strong className="font-semibold">Developer mode</strong>.
+    In ChatGPT, open <strong className="font-semibold">Plugins</strong>, click{" "}
+    <strong className="font-semibold">Add</strong> and choose{" "}
+    <strong className="font-semibold">Add custom MCP server</strong>.
   </>,
   <>
-    Choose <strong className="font-semibold">Create</strong>, then paste the connector URL below.
+    Name it <strong className="font-semibold">WishlistGPT</strong>, paste the server URL below,
+    keep <strong className="font-semibold">OAuth</strong>, tick the confirmation and click{" "}
+    <strong className="font-semibold">Create as a plugin</strong>.
   </>,
   <>
-    Authorize WishlistGPT. Now, whenever ChatGPT shows you a product, say{" "}
-    <strong className="font-semibold">&ldquo;save this&rdquo;</strong>.
+    Sign in, then say{" "}
+    <strong className="font-semibold">&ldquo;start a Christmas list for Mia&rdquo;</strong>.
   </>,
-];
+]
 
 export function AddToChatGpt({ mcpUrl }: { mcpUrl: string }) {
   const [open, setOpen] = useState(false);
@@ -60,7 +63,7 @@ export function AddToChatGpt({ mcpUrl }: { mcpUrl: string }) {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={panelId}
-        className="rounded-button border border-border dark:border-border-dark px-7 py-3 font-semibold inline-flex items-center gap-2 hover:bg-background-light dark:hover:bg-background-dark-light transition-colors"
+        className="rounded-button bg-accent text-accent-fg px-7 py-3 font-semibold inline-flex items-center gap-2 hover:bg-accent/90 transition-colors"
       >
         Add to ChatGPT
         <svg
@@ -109,12 +112,12 @@ export function AddToChatGpt({ mcpUrl }: { mcpUrl: string }) {
             </button>
           </div>
           <span aria-live="polite" className="sr-only">
-            {copied ? "Connector URL copied to clipboard" : ""}
+            {copied ? "Server URL copied to clipboard" : ""}
           </span>
 
           <p className="mt-3 text-xs text-secondary dark:text-secondary-dark">
-            Developer mode requires a paid ChatGPT plan. We&apos;re working on a one-tap install via
-            the ChatGPT app directory.
+            Custom plugins may need a paid ChatGPT plan. One-tap install from the ChatGPT plugin
+            directory is coming.
           </p>
         </div>
       ) : null}
