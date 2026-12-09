@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   title: { default: TITLE, template: "%s · WishlistGPT" },
   description: DESCRIPTION,
   applicationName: "WishlistGPT",
+  // Google Search Console ownership (URL-prefix property https://wishlistgpt.com/).
+  verification: { google: "uDIdvZ8yNTdeT0PYe2YfvdH1yJ-OAEZuWAwNZRDBpfE" },
   manifest: "/site.webmanifest",
   // og:image / twitter:image come from the app/opengraph-image.tsx file convention.
   openGraph: {
