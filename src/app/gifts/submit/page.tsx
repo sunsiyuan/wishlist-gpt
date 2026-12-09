@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import GuideShell from "../../guides/GuideShell";
 import { pageMetadata } from "../../../lib/pageMetadata";
 import SubmitForm from "./SubmitForm";
+import { launchUrl } from "../../../lib/launch";
 
 export const metadata: Metadata = pageMetadata({
   title: "Suggest a product for Gift picks",
@@ -19,6 +20,9 @@ export default function SubmitPage() {
           We feature products that make great gifts, labeled as partner picks, on pages people read when they’re deciding
           what to give. Tell us about yours and we’ll get back to you. Featuring is our call, and partner arrangements are
           always disclosed on the page.
+        </p>
+        <p className="mt-3 text-secondary dark:text-secondary-dark leading-relaxed">
+          Want a listing today instead? <a href={launchUrl("/submit")}>Gift Launch</a> publishes your product right away.
         </p>
         <SubmitForm />
       </div>

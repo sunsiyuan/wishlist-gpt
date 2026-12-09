@@ -4,6 +4,7 @@ import { AddToChatGpt } from "./AddToChatGpt";
 import ListedOn from "./components/ListedOn";
 import { getChatGptAppUrl } from "../lib/chatgpt";
 import { getSiteUrl } from "../lib/siteUrl";
+import { launchUrl } from "../lib/launch";
 
 // One example list, shown twice: as the owner sees it in ChatGPT, and as family sees the link.
 const EXAMPLE = [
@@ -211,6 +212,9 @@ export default function HomePage() {
             <Link href="/gifts" className="hover:text-primary dark:hover:text-primary-dark transition-colors">
               Gift picks
             </Link>
+            <a href={launchUrl("/")} className="hover:text-primary dark:hover:text-primary-dark transition-colors">
+              Gift Launch
+            </a>
             <Link href="/privacy" className="hover:text-primary dark:hover:text-primary-dark transition-colors">
               Privacy
             </Link>

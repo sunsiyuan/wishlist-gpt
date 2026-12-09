@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { launchUrl } from "../../lib/launch";
 
 /** Header + footer shared by the guide and gift-pick pages. */
 export default function GuideShell({ children }: { children: ReactNode }) {
@@ -24,6 +25,7 @@ export default function GuideShell({ children }: { children: ReactNode }) {
           <nav className="flex items-center gap-5">
             <Link href="/">Home</Link>
             <Link href="/faq">FAQ</Link>
+            <a href={launchUrl("/")}>Gift Launch</a>
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>
           </nav>

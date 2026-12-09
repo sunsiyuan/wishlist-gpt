@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { recheckAllBadges } from "../../../../server/launch/recheck";
 
 /**
  * GET /api/cron/daily
@@ -7,6 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
  * Tasks executed in order:
  * 1. /api/metrics/daily - User behavior daily report
  * 2. /api/cron/system-health - System health report
+ * 3. Gift Launch badge re-check
  *
  * Each task runs independently - failures in one task don't block others.
  */
@@ -62,6 +64,13 @@ export async function GET(request: NextRequest) {
       ok: false,
       error: error instanceof Error ? error.message : "Unknown error",
     };
+  }
+
+  // Task 3: Gift Launch badges (dofollow only while the shop links back)
+  try {
+    results.launchBadges = { ok: true, data: await recheckAllBadges() };
+  } catch (error) {
+    results.launchBadges = { ok: false, error: error instanceof Error ? error.message : "Unknown error" };
   }
 
   const allOk = Object.values(results).every((r) => r.ok);

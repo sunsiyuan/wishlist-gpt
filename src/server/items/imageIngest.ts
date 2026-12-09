@@ -38,7 +38,7 @@ function isAlreadyRehosted(imageUrl: string): boolean {
  * Validate an agent-provided image URL before we fetch it server-side (SSRF guard):
  * https only, and never a private/loopback/internal host.
  */
-function toSafeRemoteUrl(raw: string): URL | null {
+export function toSafeRemoteUrl(raw: string): URL | null {
   let url: URL;
   try {
     url = new URL(raw);
@@ -72,7 +72,12 @@ export async function rehostItemImage(params: {
   itemId: string;
   imageUrl: string;
 }): Promise<string | null> {
-  const { userId, itemId, imageUrl } = params;
+  return rehostImage({ objectPathBase: `${params.userId}/${params.itemId}`, imageUrl: params.imageUrl });
+}
+
+/** Same as rehostItemImage, for any object path (without extension) in the bucket. */
+export async function rehostImage(params: { objectPathBase: string; imageUrl: string }): Promise<string | null> {
+  const { objectPathBase, imageUrl } = params;
   if (!supabaseBaseUrl() || isAlreadyRehosted(imageUrl)) {
     return null;
   }
@@ -114,7 +119,7 @@ export async function rehostItemImage(params: {
     return null;
   }
 
-  const objectPath = `${userId}/${itemId}.${ext}`;
+  const objectPath = `${objectPathBase}.${ext}`;
   const upload = await supabaseAdminFetch(`/storage/v1/object/${BUCKET}/${objectPath}`, {
     method: "POST",
     headers: {
@@ -126,7 +131,7 @@ export async function rehostItemImage(params: {
     timeoutMs: FETCH_TIMEOUT_MS,
   });
   if (!upload.ok) {
-    console.warn("[image] storage upload failed", { item_id: itemId, status: upload.status });
+    console.warn("[image] storage upload failed", { object: objectPathBase, status: upload.status });
     return null;
   }
 

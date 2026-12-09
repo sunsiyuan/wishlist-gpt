@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="56" viewBox="0 0 250 56" role="img" aria-label="Featured on WishlistGPT Gift Launch">
+  <rect x="0.5" y="0.5" width="249" height="55" rx="12" fill="#0A0A0A" stroke="#2A2A2A"/>
+  <g transform="translate(14 14)" fill="#FE2C55">
+    <rect x="0" y="8" width="28" height="7" rx="1.5"/>
+    <rect x="2" y="16" width="24" height="12" rx="1.5"/>
+    <rect x="12" y="8" width="4" height="20" fill="#0A0A0A"/>
+    <path d="M14 8 C10 1 3 2 5 6 C6 8 10 8 14 8 Z M14 8 C18 1 25 2 23 6 C22 8 18 8 14 8 Z"/>
+  </g>
+  <text x="54" y="23" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9" font-weight="700" letter-spacing="1.2" fill="#A0A0A0">FEATURED ON</text>
+  <text x="54" y="41" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">WishlistGPT Gift Launch</text>
+</svg>
