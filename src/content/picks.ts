@@ -22,8 +22,26 @@ export const PARTNERS: Record<string, Partner> = {
   },
 };
 
+/**
+ * Seasonal windows (MM-DD, inclusive, UTC). A pick with a season shows only inside its window and
+ * drops off the page by itself afterwards; a pick without one is year-round (the core of a page).
+ */
+export const SEASONS = {
+  christmas: { name: "Christmas", from: "10-15", until: "12-25" },
+} as const;
+
+export type SeasonKey = keyof typeof SEASONS;
+
+export function inSeason(key: SeasonKey, date = new Date()): boolean {
+  const { from, until } = SEASONS[key];
+  const md = date.toISOString().slice(5, 10);
+  return from <= until ? md >= from && md <= until : md >= from || md <= until;
+}
+
 export type Pick = {
   partner: keyof typeof PARTNERS;
+  /** Omit for year-round picks. */
+  season?: SeasonKey;
   title: string;
   path: string;
   image: string;
@@ -80,6 +98,17 @@ export const PICKS_PAGES: PicksPage[] = [
     picks: [
       {
         partner: "kervalia",
+        title: "Savannah Chimes Mahjong Set",
+        path: "/products/the-kervalia-mahjong-set",
+        image: "https://cdn.shopify.com/s/files/1/0853/4976/1259/files/kv11-gallery-01-1600.webp?v=1794991459",
+        listPrice: "$249.99",
+        salePrice: "$219.99",
+        blurb: "Not seasonal \u2014 garden flowers, hummingbirds and wind chimes on luminous aqua pearl backs. One to play all year.",
+        details: ["160 tiles, storage bag, dice with pouch, instruction guide, rules card, gift packaging", "Racks, mat and chips not included"],
+      },
+      {
+        partner: "kervalia",
+        season: "christmas",
         title: "Christmas Open House",
         path: "/products/christmas-open-house",
         image: "https://cdn.shopify.com/s/files/1/0853/4976/1259/files/kv-oh-gallery-01-w08.webp?v=1795768105",
@@ -90,6 +119,7 @@ export const PICKS_PAGES: PicksPage[] = [
       },
       {
         partner: "kervalia",
+        season: "christmas",
         title: "Christmas Market Day",
         path: "/products/christmas-mahjong",
         image: "https://cdn.shopify.com/s/files/1/0853/4976/1259/files/kv-christmas-tile-overview.webp?v=1795680434",
@@ -98,16 +128,6 @@ export const PICKS_PAGES: PicksPage[] = [
         blurb: "A festive-outing theme: peppermint swirls, strings of lights and market finds, with Holly Green backs engraved with holly.",
         details: ["160 engraved acrylic tiles, 23 × 16 × 32 mm", "Includes gift box, storage bag, Christmas dice, instructions, a rules card and five ornaments", "Racks aren’t listed as included"],
       },
-      {
-        partner: "kervalia",
-        title: "Savannah Chimes Mahjong Set",
-        path: "/products/the-kervalia-mahjong-set",
-        image: "https://cdn.shopify.com/s/files/1/0853/4976/1259/files/kv11-gallery-01-1600.webp?v=1794991459",
-        listPrice: "$249.99",
-        salePrice: "$219.99",
-        blurb: "Not seasonal \u2014 garden flowers, hummingbirds and wind chimes on luminous aqua pearl backs. One to play all year.",
-        details: ["160 tiles, storage bag, dice with pouch, instruction guide, rules card, gift packaging", "Racks, mat and chips not included"],
-      }
     ],
     faq: [
       {

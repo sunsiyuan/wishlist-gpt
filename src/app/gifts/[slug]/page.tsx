@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PARTNERS, PICKS_PAGES, getPicksPage } from "../../../content/picks";
+import { PARTNERS, PICKS_PAGES, SEASONS, getPicksPage, inSeason, type Pick } from "../../../content/picks";
 import { getSiteUrl } from "../../../lib/siteUrl";
 import GuideShell from "../../guides/GuideShell";
 
 type Props = { params: Promise<{ slug: string }> };
+
+// Re-render daily so seasonal picks appear and drop off on their own.
+export const revalidate = 86400;
 
 export function generateStaticParams() {
   return PICKS_PAGES.map((page) => ({ slug: page.slug }));
@@ -27,16 +30,64 @@ function addToListUrl(productUrl: string): string {
   return `https://chatgpt.com/?q=${encodeURIComponent(`Use WishlistGPT to add this to my gift list: ${productUrl}`)}`;
 }
 
+function PickList({ picks }: { picks: Pick[] }) {
+  return (
+    <ul className="mt-5 flex flex-col gap-6 list-none p-0">
+      {picks.map((pick) => {
+              const partner = PARTNERS[pick.partner];
+              const url = partner.link(pick.path);
+              return (
+                <li key={pick.path} className="flex flex-col sm:flex-row gap-5 rounded-card border border-border dark:border-border-dark bg-background-light dark:bg-background-dark-light p-4">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={pick.image} alt={pick.title} loading="lazy" className="w-full sm:w-48 aspect-square object-cover rounded-[10px] bg-sunken" />
+                  <div className="flex flex-1 flex-col gap-2">
+                    <span className="text-[10px] font-extrabold tracking-[0.08em] uppercase text-secondary dark:text-secondary-dark">{partner.name}</span>
+                    <h3 className="m-0 text-lg font-semibold">{pick.title}</h3>
+                    <p className="m-0 text-sm">
+                      {pick.salePrice ? (
+                        <>
+                          <span className="font-extrabold">{pick.salePrice}</span>{" "}
+                          <span className="text-secondary dark:text-secondary-dark">on sale · list {pick.listPrice}</span>
+                        </>
+                      ) : (
+                        <span className="font-extrabold">{pick.listPrice}</span>
+                      )}
+                    </p>
+                    <p className="m-0 text-sm leading-relaxed">{pick.blurb}</p>
+                    <ul className="m-0 pl-5 list-disc text-xs text-secondary dark:text-secondary-dark">
+                      {pick.details.map((detail) => (
+                        <li key={detail}>{detail}</li>
+                      ))}
+                    </ul>
+                    <div className="mt-auto flex flex-wrap gap-2 pt-2">
+                      <a href={url} target="_blank" rel="sponsored noopener" className="rounded-button bg-primary dark:bg-primary-dark text-background-light dark:text-background-dark px-4 py-2 text-sm font-bold no-underline">
+                        See it at {partner.name}
+                      </a>
+                      <a href={addToListUrl(url)} target="_blank" rel="noopener" className="rounded-button border border-border dark:border-border-dark px-4 py-2 text-sm font-semibold no-underline">
+                        Add to my list in ChatGPT
+                      </a>
+                    </div>
+                  </div>
+                </li>
+              );
+      })}
+    </ul>
+  );
+}
+
 export default async function PicksPageView({ params }: Props) {
   const page = getPicksPage((await params).slug);
   if (!page) notFound();
-  const partnerNames = [...new Set(page.picks.map((pick) => PARTNERS[pick.partner].name))];
+  const yearRound = page.picks.filter((pick) => !pick.season);
+  const seasonal = page.picks.filter((pick) => pick.season && inSeason(pick.season));
+  const shown = [...yearRound, ...seasonal];
+  const partnerNames = [...new Set(shown.map((pick) => PARTNERS[pick.partner].name))];
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: page.title,
     url: `${getSiteUrl()}/gifts/${page.slug}`,
-    itemListElement: page.picks.map((pick, index) => ({
+    itemListElement: shown.map((pick, index) => ({
       "@type": "ListItem",
       position: index + 1,
       item: {
@@ -76,50 +127,23 @@ export default async function PicksPageView({ params }: Props) {
           </section>
         ))}
 
-        <section className="mt-12">
-          <h2 className="text-xl font-semibold tracking-tight">Sets we like</h2>
-          <p className="mt-1 text-xs text-secondary dark:text-secondary-dark">Prices as checked on {page.pricesChecked}; stores change them.</p>
-          <ul className="mt-5 flex flex-col gap-6 list-none p-0">
-            {page.picks.map((pick) => {
-              const partner = PARTNERS[pick.partner];
-              const url = partner.link(pick.path);
-              return (
-                <li key={pick.path} className="flex flex-col sm:flex-row gap-5 rounded-card border border-border dark:border-border-dark bg-background-light dark:bg-background-dark-light p-4">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={pick.image} alt={pick.title} loading="lazy" className="w-full sm:w-48 aspect-square object-cover rounded-[10px] bg-sunken" />
-                  <div className="flex flex-1 flex-col gap-2">
-                    <span className="text-[10px] font-extrabold tracking-[0.08em] uppercase text-secondary dark:text-secondary-dark">{partner.name}</span>
-                    <h3 className="m-0 text-lg font-semibold">{pick.title}</h3>
-                    <p className="m-0 text-sm">
-                      {pick.salePrice ? (
-                        <>
-                          <span className="font-extrabold">{pick.salePrice}</span>{" "}
-                          <span className="text-secondary dark:text-secondary-dark">on sale · list {pick.listPrice}</span>
-                        </>
-                      ) : (
-                        <span className="font-extrabold">{pick.listPrice}</span>
-                      )}
-                    </p>
-                    <p className="m-0 text-sm leading-relaxed">{pick.blurb}</p>
-                    <ul className="m-0 pl-5 list-disc text-xs text-secondary dark:text-secondary-dark">
-                      {pick.details.map((detail) => (
-                        <li key={detail}>{detail}</li>
-                      ))}
-                    </ul>
-                    <div className="mt-auto flex flex-wrap gap-2 pt-2">
-                      <a href={url} target="_blank" rel="sponsored noopener" className="rounded-button bg-primary dark:bg-primary-dark text-background-light dark:text-background-dark px-4 py-2 text-sm font-bold no-underline">
-                        See it at {partner.name}
-                      </a>
-                      <a href={addToListUrl(url)} target="_blank" rel="noopener" className="rounded-button border border-border dark:border-border-dark px-4 py-2 text-sm font-semibold no-underline">
-                        Add to my list in ChatGPT
-                      </a>
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
+        {yearRound.length ? (
+          <section className="mt-12">
+            <h2 className="text-xl font-semibold tracking-tight">Year-round favorites</h2>
+            <p className="mt-1 text-xs text-secondary dark:text-secondary-dark">Prices as checked on {page.pricesChecked}; stores change them.</p>
+            <PickList picks={yearRound} />
+          </section>
+        ) : null}
+
+        {seasonal.length ? (
+          <section className="mt-12">
+            <h2 className="text-xl font-semibold tracking-tight">For {SEASONS[seasonal[0].season!].name}</h2>
+            <p className="mt-1 text-xs text-secondary dark:text-secondary-dark">
+              Seasonal sets, shown until {SEASONS[seasonal[0].season!].until.replace("-", "/")}. Prices as checked on {page.pricesChecked}.
+            </p>
+            <PickList picks={seasonal} />
+          </section>
+        ) : null}
 
         <section className="mt-12">
           <h2 className="text-xl font-semibold tracking-tight">Questions</h2>
