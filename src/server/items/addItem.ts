@@ -8,7 +8,7 @@ import {
 } from "./store";
 import { deriveDisplayDefaults, extractDisplayHints } from "./displayFields";
 import { sanitizeSourceUrl, TRACKING_PARAM_CONFIG } from "./sanitizeUrl";
-import { fetchOgImageUrl, rehostItemImage } from "./imageIngest";
+import { rehostItemImage } from "./imageIngest";
 
 /**
  * Create (or touch) a wishlist item and apply caller-provided display fields.
@@ -51,14 +51,10 @@ export async function addItemForUser(params: {
   const derivedDefaults = deriveDisplayDefaults({ url: trimmedUrl, existing: displayHints });
   const updates: DisplayFieldUpdate = { ...displayHints, ...derivedDefaults };
 
-  // Determine the cover image: prefer the agent-provided URL; if it didn't supply one, fall back
-  // to the product page's Open Graph image so covers still show. Then re-host it synchronously so
-  // the returned item carries the stable, CSP-safe storage URL (the widget renders from a snapshot
-  // and won't auto-refresh on a later update).
-  let imageSource: string | null | undefined = updates.image_url;
-  if (!imageSource) {
-    imageSource = await fetchOgImageUrl(current.canonical_url ?? trimmedUrl);
-  }
+  // Re-host the agent-provided cover synchronously so the returned item carries the stable,
+  // CSP-safe storage URL (the widget renders from a snapshot and won't auto-refresh on a later
+  // update). No page scraping: product pages are often bot-protected, image CDNs usually aren't.
+  const imageSource = updates.image_url;
   if (imageSource) {
     const hosted = await rehostItemImage({
       userId,
