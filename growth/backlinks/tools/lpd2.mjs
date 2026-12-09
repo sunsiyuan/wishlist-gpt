@@ -1,0 +1,10 @@
+import { chromium } from "playwright-core";
+const b = await chromium.connectOverCDP("http://127.0.0.1:9222");
+const p = b.contexts()[0].pages().filter(x => x.url().includes("launchpanda.dev")).pop();
+const inp = p.getByPlaceholder("yourproduct.com");
+await inp.fill("wishlistgpt.com"); await inp.press("Enter"); await p.waitForTimeout(8000);
+console.log(p.url());
+const t = (await p.evaluate(() => (document.querySelector('[role=dialog]') || document.body).innerText)).replace(/\n{2,}/g, "\n");
+console.log(t.slice(0, 1500));
+console.log("FIELDS", JSON.stringify(await p.evaluate(() => [...document.querySelectorAll("input,textarea,select")].filter(e => e.offsetParent && e.type !== "hidden").map(e => ({ id: e.id, name: e.name, type: e.type, ph: (e.placeholder || "").slice(0, 40) })))));
+process.exit(0);

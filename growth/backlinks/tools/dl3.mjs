@@ -1,0 +1,12 @@
+import { chromium } from "playwright-core";
+import { writeFileSync } from "node:fs";
+const b = await chromium.connectOverCDP("http://127.0.0.1:9222");
+const p = b.contexts()[0].pages().filter(x => x.url().includes("daniellaunches.com/submit")).pop();
+await p.locator("button", { hasText: /^AI$/ }).first().click(); await p.waitForTimeout(800);
+console.log("isBot checked:", await p.locator("input[name=isBot]").isChecked());
+await p.locator("button", { hasText: "Continue to badge" }).click(); await p.waitForTimeout(6000);
+console.log((await p.evaluate(() => (document.querySelector("main") || document.body).innerText)).replace(/\n{2,}/g, "\n").slice(0, 1200));
+const snip = await p.evaluate(() => [...new Set([...document.querySelectorAll("*")].map(e => (e.value || (e.childNodes.length === 1 ? e.textContent : "") || "")).filter(v => /<a [^>]*href=/.test(v) && /daniellaunches/.test(v)))]);
+console.log("SNIPPETS", JSON.stringify(snip, null, 1));
+if (snip[0]) writeFileSync("/tmp/badge-daniellaunches.com.html", snip.find(s => /light/i.test(s)) || snip[0]);
+process.exit(0);

@@ -1,0 +1,18 @@
+import { chromium } from "playwright-core";
+import { readFileSync } from "node:fs";
+const G = "/Users/siyuansun/agent-layer/wishlist-gpt/growth/backlinks/";
+const prod = JSON.parse(readFileSync(G + "product.json", "utf8"));
+const b = await chromium.connectOverCDP("http://127.0.0.1:9222");
+const p = b.contexts()[0].pages().filter(x => x.url().includes("starterbest.com/submit")).pop();
+await p.fill("input[name=link]", prod.url);
+await p.fill("input[name=name]", prod.name);
+await p.fill("textarea[name=description]", prod.desc_150);
+const ok = await p.evaluate((md) => { const cm = document.querySelector(".CodeMirror")?.CodeMirror; if (!cm) return false; cm.setValue(md); return cm.getValue().length; }, prod.intro_md);
+console.log("intro set:", ok);
+await p.locator("button", { hasText: "Select categories" }).click(); await p.waitForTimeout(1500);
+console.log("CATEGORIES", JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('[role=option], [cmdk-item]')].filter(e => e.offsetParent).map(e => e.innerText.trim()).slice(0, 50))));
+await p.keyboard.press("Escape");
+await p.locator("button", { hasText: "Select tags" }).click(); await p.waitForTimeout(1500);
+console.log("TAGS", JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('[role=option], [cmdk-item]')].filter(e => e.offsetParent).map(e => e.innerText.trim()).slice(0, 60))));
+await p.keyboard.press("Escape");
+process.exit(0);

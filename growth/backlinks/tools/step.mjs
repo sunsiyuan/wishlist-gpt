@@ -13,6 +13,7 @@ for (const [op, a, v] of JSON.parse(actionsJson)) {
   if (op === "select") { await p.getByText(a).filter({ visible: true }).first().click(); await p.waitForTimeout(700); await p.getByRole("option", { name: v, exact: true }).first().click(); }
   if (op === "selectnative") await p.locator(a).first().selectOption({ label: v });
   if (op === "upload") await p.locator(a).first().setInputFiles(v);
+  if (op === "clicksel") await p.locator(a).first().click();
   if (op === "wait") await p.waitForTimeout(Number(a));
   await p.waitForTimeout(700);
 }

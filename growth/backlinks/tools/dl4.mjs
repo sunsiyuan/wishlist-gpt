@@ -1,0 +1,13 @@
+import { chromium } from "playwright-core";
+import { writeFileSync } from "node:fs";
+const G = "/Users/siyuansun/agent-layer/wishlist-gpt/growth/backlinks/";
+const b = await chromium.connectOverCDP("http://127.0.0.1:9222");
+const p = b.contexts()[0].pages().filter(x => x.url().includes("daniellaunches.com/submit")).pop();
+await p.locator("#images").setInputFiles(G + "assets/screenshot-1280x800.png"); await p.waitForTimeout(4000);
+await p.locator("button", { hasText: "Continue to badge" }).click(); await p.waitForTimeout(6000);
+const t = (await p.evaluate(() => (document.querySelector("main") || document.body).innerText)).replace(/\n{2,}/g, "\n");
+console.log(t.slice(t.indexOf("Badge setup"), t.indexOf("Badge setup") + 1200));
+console.log("BUTTONS", JSON.stringify(await p.evaluate(() => [...document.querySelectorAll("button")].filter(e => e.offsetParent).map(e => e.innerText.trim().replace(/\s+/g, " ")).filter(t => t && t.length < 60))));
+const snip = await p.evaluate(() => [...new Set([...document.querySelectorAll("*")].map(e => (e.value || (e.childNodes.length === 1 ? e.textContent : "") || "")).filter(v => /<a [^>]*href=/.test(v) && /daniellaunches/.test(v)))]);
+console.log("SNIPPETS", JSON.stringify(snip, null, 1));
+process.exit(0);

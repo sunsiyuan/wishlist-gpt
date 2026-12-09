@@ -1,0 +1,15 @@
+import { chromium } from "playwright-core";
+import { readFileSync, writeFileSync } from "node:fs";
+const prod = JSON.parse(readFileSync("/Users/siyuansun/agent-layer/wishlist-gpt/growth/backlinks/product.json", "utf8"));
+const b = await chromium.connectOverCDP("http://127.0.0.1:9222");
+const p = b.contexts()[0].pages().filter(x => x.url().includes("bricklaun.ch/submit")).pop();
+await p.getByPlaceholder("Your tool", { exact: true }).fill(prod.name);
+await p.getByPlaceholder("yourtool.com").fill("wishlistgpt.com");
+await p.getByPlaceholder("What your tool does, in one line").fill(prod.tagline_60.slice(0, 60));
+await p.locator("button", { hasText: "Select…" }).first().click(); await p.waitForTimeout(800);
+const opts = await p.evaluate(() => [...document.querySelectorAll('[role=option]')].map(o => o.innerText.trim()));
+console.log("categories:", JSON.stringify(opts));
+await p.getByRole("option", { name: "AI", exact: true }).first().click(); await p.waitForTimeout(1500);
+const snip = await p.evaluate(() => [...new Set([...document.querySelectorAll("*")].map(e => (e.value || (e.childNodes.length === 1 ? e.textContent : "") || "")).filter(v => /<a [^>]*href=/.test(v) && /bricklaun/.test(v)))][0]);
+writeFileSync("/tmp/badge-bricklaun.ch.html", snip); console.log(snip);
+process.exit(0);
