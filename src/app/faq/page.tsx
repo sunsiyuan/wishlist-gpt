@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { FAQ, FAQ_UPDATED } from "../../content/faq";
 import GuideShell from "../guides/GuideShell";
+import { pageMetadata } from "../../lib/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "FAQ",
+export const metadata: Metadata = pageMetadata({
+  title: "WishlistGPT FAQ",
   description: "How WishlistGPT works: gift lists made in ChatGPT, one link per list, givers reserve gifts without an account, and claims stay hidden from the list owner.",
-  alternates: { canonical: "/faq" },
-};
+  path: "/faq",
+});
 
 export default function FaqPage() {
   const jsonLd = {

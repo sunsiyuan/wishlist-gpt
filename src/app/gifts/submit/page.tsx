@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import GuideShell from "../../guides/GuideShell";
+import { pageMetadata } from "../../../lib/pageMetadata";
 import SubmitForm from "./SubmitForm";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Suggest a product for Gift picks",
   description: "Brands and shops: tell us about a product that makes a great gift. We review every suggestion.",
-  alternates: { canonical: "/gifts/submit" },
-};
+  path: "/gifts/submit",
+  homepageImage: true,
+});
 
 export default function SubmitPage() {
   return (

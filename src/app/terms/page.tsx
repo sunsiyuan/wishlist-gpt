@@ -1,3 +1,8 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "../../lib/pageMetadata";
+
+export const metadata: Metadata = pageMetadata({ title: "Terms of Service", description: "The terms for using WishlistGPT.", path: "/terms", homepageImage: true });
+
 export default function TermsPage() {
   return (
     <main className="max-w-3xl mx-auto p-6 md:p-8">

@@ -2,16 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { COMPARE_CHECKED, COMPARE_PICKS, COMPARE_ROWS, COMPARE_SOURCES } from "../../../content/compare";
 import GuideShell from "../../guides/GuideShell";
+import { pageMetadata } from "../../../lib/pageMetadata";
 
 const TITLE = "Gift list apps compared: who has to sign up, and what the receiver can see";
 const DESCRIPTION =
   "Elfster, GiftList, Giftster, Things To Get Me, GoWish and WishlistGPT, compared on the two things that decide duplicate gifts — from each app’s own help pages.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/compare/gift-list-apps" },
-};
+export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: "/compare/gift-list-apps", type: "article" });
 
 export default function CompareGiftListApps() {
   return (

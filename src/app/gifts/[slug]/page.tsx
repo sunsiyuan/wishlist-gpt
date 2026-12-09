@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/pageMetadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PARTNERS, PICKS_PAGES, SEASONS, getPicksPage, inSeason, type Pick } from "../../../content/picks";
@@ -17,12 +18,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = getPicksPage((await params).slug);
   if (!page) return {};
-  return {
-    title: page.title,
-    description: page.description,
-    alternates: { canonical: `/gifts/${page.slug}` },
-    openGraph: { type: "article", title: page.title, description: page.description, url: `/gifts/${page.slug}` },
-  };
+  return pageMetadata({ title: page.title, description: page.description, path: `/gifts/${page.slug}`, type: "article" });
 }
 
 /** Prefilled ChatGPT prompt (?q= fills the composer without sending). */

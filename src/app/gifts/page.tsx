@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PICKS_PAGES } from "../../content/picks";
 import GuideShell from "../guides/GuideShell";
+import { pageMetadata } from "../../lib/pageMetadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Gift picks",
   description: "Gift ideas worth putting on a list — what to check before you buy, and products we like. Partner picks are labeled.",
-  alternates: { canonical: "/gifts" },
-};
+  path: "/gifts",
+});
 
 export default function GiftsIndex() {
   return (

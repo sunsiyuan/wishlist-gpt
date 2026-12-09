@@ -1,3 +1,8 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "../../lib/pageMetadata";
+
+export const metadata: Metadata = pageMetadata({ title: "Privacy Policy", description: "How WishlistGPT handles lists, gift claims and account data.", path: "/privacy", homepageImage: true });
+
 export default function PrivacyPage() {
   return (
     <main className="max-w-3xl mx-auto p-6 md:p-8">

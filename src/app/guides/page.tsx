@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GUIDES } from "../../content/guides";
 import GuideShell from "./GuideShell";
+import { pageMetadata } from "../../lib/pageMetadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Gift list guides",
   description: "Practical guides for birthdays, holidays, Secret Santa and weddings: one list, one link, no duplicate gifts.",
-  alternates: { canonical: "/guides" },
-};
+  path: "/guides",
+});
 
 export default function GuidesIndex() {
   return (

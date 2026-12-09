@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/pageMetadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GUIDES, getGuide } from "../../../content/guides";
@@ -14,12 +15,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const guide = getGuide((await params).slug);
   if (!guide) return {};
-  return {
-    title: guide.title,
-    description: guide.description,
-    alternates: { canonical: `/guides/${guide.slug}` },
-    openGraph: { type: "article", title: guide.title, description: guide.description, url: `/guides/${guide.slug}` },
-  };
+  return pageMetadata({ title: guide.title, description: guide.description, path: `/guides/${guide.slug}`, type: "article" });
 }
 
 export default async function GuidePage({ params }: Props) {
