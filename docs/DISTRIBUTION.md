@@ -68,7 +68,10 @@ YouTube Shorts / TikTok 可以作为第四个选项，前提是已经有一条�
 - 6 篇场景指南上线（`src/content/guides.ts` 是唯一数据源）：避免送重、生日、孩子的圣诞清单、Secret Santa、小婚礼、送礼人不用注册。
 - sitemap、robots.txt、llms.txt 上线；IndexNow 提交 10 个 URL；Google Search Console 已验证（网址前缀资源，meta 标签），sitemap 已提交，8 个页面已请求收录。
 - 首页定位放宽到所有送礼场景（用户提出：不只是家人）。
-- 新方向：精选 / 合作商家页。第一个是合作伙伴的美式麻将（Shopify），先跑通佣金；待用户提供店铺网址和追踪方式。
+- 精选页上线：`/gifts/american-mahjong-sets`（合作伙伴 Kervalia，kervaliamahjong.com），挑选指南 + 3 款套装，标明合作关系，链接 `rel=sponsored`。数据源 `src/content/picks.ts`，商品信息读自对方官网，价格带日期。
+- 商家提交入口 `/gifts/submit` 上线，提交内容推到 Telegram。
+- 佣金：Kervalia 已装 UpPromote（目前只对顾客开放积分和推荐返利）。**待办：请对方在 UpPromote 给 WishlistGPT 建 affiliate 账号，把追踪链接给我们**，替换 `PARTNERS.kervalia.link`。在那之前先用 UTM（utm_source=wishlistgpt），对方在 Shopify 后台能看到流量。
+- 之后：分享页的"Buy it"对合作商家商品也走追踪链接，用户清单里的合作商品同样能产生佣金。
 - 下一步：外链（复用 HaryAI 的 `haryai-geo/backlinks/` 工具）。
 
 **怎么维护**：加或改指南时只改 `src/content/guides.ts`，上线后跑 `npm run indexnow -- /guides/<slug>` 和 `node scripts/gsc-request-indexing.mjs <url>`（Google 每天大约 10 个名额）。
