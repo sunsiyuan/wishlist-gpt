@@ -304,6 +304,153 @@ export const GUIDES: Guide[] = [
       },
     ],
   },
+  {
+    slug: "christmas-list-with-links",
+    title: "How to make a Christmas list with links and share it with family",
+    description:
+      "Put the exact items on one list — with the store link, size and color — send one link to the family, and let them quietly mark what they’re buying.",
+    updated: "2026-12-10",
+    sections: [
+      {
+        heading: "Why links matter",
+        paragraphs: [
+          "“A blue sweater” turns into the wrong blue, the wrong size, from the wrong store. A link to the exact product page settles it: the giver sees the photo and price and buys the thing you meant.",
+          "The other half is coordination. Once a list goes out to several people, someone has to be able to say “I’ve got this one” without the person receiving finding out.",
+        ],
+      },
+      {
+        heading: "What a good Christmas list has",
+        bullets: [
+          "One line per item, with a link to where it’s sold — any store, not just one.",
+          "The size, color or version you want, written next to it.",
+          "A range of prices, so a grandparent and a cousin can both find something.",
+          "A way for givers to mark an item as taken, hidden from you.",
+          "A single link that works in any browser, so nobody has to install an app or sign up.",
+        ],
+      },
+      {
+        heading: "The usual ways to do it",
+        bullets: [
+          "A note or a shared doc with links: quick, but nobody can mark anything, so two people can still buy the same thing.",
+          "An Amazon list: handles claims, but only for Amazon products — Amazon Assistant, the add-on that saved items from other stores, shut down in March 2023.",
+          "A gift-list app: handles links from any store and claims. Check whether your relatives would need an account, and what you, the receiver, can see. See our comparison of gift list apps.",
+        ],
+      },
+      HOW_IT_WORKS,
+    ],
+    faq: [
+      {
+        q: "Can I put items from different stores on one list?",
+        a: "Yes. Each item is a link to its own product page, so a list can mix Target, LEGO, Etsy, Amazon and anywhere else.",
+      },
+      {
+        q: "Will I see what my family bought?",
+        a: "No. On WishlistGPT the list owner never sees claims, so presents stay a surprise.",
+      },
+      {
+        q: "Is it too late to send a list for this Christmas?",
+        a: "No. Making a list and sending the link takes a few minutes. Givers buy from the stores themselves, so shipping times are the stores’ own.",
+      },
+    ],
+  },
+  {
+    slug: "amazon-wish-list-alternative",
+    title: "An Amazon wish list alternative for items from any store",
+    description:
+      "Amazon lists only hold Amazon products, and the receiver’s surprise depends on a setting. Here’s what to use when your list spans several stores.",
+    updated: "2026-12-10",
+    sections: [
+      {
+        heading: "Where Amazon lists fall short",
+        bullets: [
+          "Amazon products only. Amazon Assistant, the browser add-on that saved items from other stores, was shut down on March 28, 2023; lists now take items through the “Add to List” button on Amazon product pages.",
+          "Purchases tracked on Amazon only. If someone buys the item somewhere else, the list doesn’t know.",
+          "Surprises depend on a setting. “Don’t spoil my surprises” is on by default, but Amazon’s help page says it keeps purchases secret “for several weeks”, and that its purchased-item filter and warnings only work while you’re signed in.",
+          "Since March 25, 2026, third-party sellers can see the shipping address on shared lists.",
+        ],
+      },
+      {
+        heading: "What to look for instead",
+        bullets: [
+          "Any store: each item is just a link to the product page.",
+          "Claims givers can make without creating an account.",
+          "Claims hidden from the receiver, with no time limit.",
+          "No address stored on the list; givers ship however they like.",
+        ],
+      },
+      {
+        heading: "Moving an Amazon list over",
+        paragraphs: [
+          "With WishlistGPT you can paste product links into ChatGPT and ask it to save them to a list — Amazon links work like any other. Paste several at once and they’re added together.",
+        ],
+      },
+      HOW_IT_WORKS,
+    ],
+    faq: [
+      {
+        q: "Can I still add Amazon items?",
+        a: "Yes. An Amazon product link works like any other; givers buy it on Amazon.",
+      },
+      {
+        q: "Does WishlistGPT need my address?",
+        a: "No. It doesn’t handle shipping or payment, so it never asks for an address. Givers arrange delivery with the store.",
+      },
+      {
+        q: "Can the receiver find out what was bought?",
+        a: "No. Claims are never shown to the list owner — not in ChatGPT, not on the web, not on their own gift link.",
+      },
+    ],
+  },
+  {
+    slug: "secret-santa-wish-list-template",
+    title: "Secret Santa wish list template (copy and fill in)",
+    description:
+      "A short template your Secret Santa can actually use: sizes, likes, things to avoid, and three links within the budget. Copy it, fill it in, share it.",
+    updated: "2026-12-10",
+    sections: [
+      {
+        heading: "The template",
+        paragraphs: ["Copy this into a message or a note and fill in each line. Keep it short — your Santa reads it once, on their phone."],
+        bullets: [
+          "Name:",
+          "Budget we agreed:",
+          "Sizes (top / bottom / shoes / ring), if clothes are OK:",
+          "I love: (hobbies, colors, a show, a team)",
+          "Please no: (allergies, scents, “no more mugs”)",
+          "Three ideas within budget, with links:",
+          "1.",
+          "2.",
+          "3.",
+          "Gift card instead? (yes / no, and where)",
+        ],
+      },
+      {
+        heading: "Tips that help your Santa",
+        bullets: [
+          "Put links, not descriptions. A link carries the exact size, color and price.",
+          "Give at least three ideas, at different prices within the budget.",
+          "Say what you don’t want. It saves more bad gifts than any wish does.",
+        ],
+      },
+      {
+        heading: "Turning the template into a link",
+        paragraphs: [
+          "A filled-in template works fine in a group chat. If you’d rather send a link your Santa can open and mark “I’ll get this” on — without an account — ask ChatGPT, with WishlistGPT added, to start a list called “Secret Santa” and paste your three links.",
+        ],
+      },
+      HOW_IT_WORKS,
+    ],
+    faq: [
+      {
+        q: "Does WishlistGPT draw names?",
+        a: "No. Use a name-drawing tool such as Elfster or DrawNames for the draw; WishlistGPT is for each person’s own list.",
+      },
+      {
+        q: "Will the group see that my Santa marked an item?",
+        a: "Other people with your link see that it’s taken (and the name, if your Santa typed one). You don’t.",
+      },
+    ],
+  },
 ];
 
 export function getGuide(slug: string): Guide | undefined {

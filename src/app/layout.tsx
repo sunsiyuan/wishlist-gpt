@@ -5,9 +5,9 @@ import { getSiteUrl } from "../lib/siteUrl";
 
 const SITE_URL = getSiteUrl();
 
-const TITLE = "WishlistGPT — Gift lists everyone can actually use";
+const TITLE = "WishlistGPT — Free wish list maker in ChatGPT, no sign-up for givers";
 const DESCRIPTION =
-  "Make gift lists by chatting in ChatGPT — birthdays, holidays, Secret Santa, weddings. Send one link: anyone opens it, taps “I’ll get this”, and nobody buys the same thing twice.";
+  "Make gift lists with links to any store by chatting in ChatGPT — birthdays, Christmas, Secret Santa, weddings. Send one link: family and friends tap “I’ll get this” without an account, and nobody buys the same thing twice.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

@@ -81,6 +81,19 @@ export default function HomePage() {
   // server themselves.
   const chatGptAppUrl = getChatGptAppUrl();
   const mcpUrl = `${getSiteUrl()}/api/mcp`;
+  // Search engines and AI assistants read this to say what the product is and what it costs.
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "WishlistGPT",
+    url: getSiteUrl(),
+    applicationCategory: "LifestyleApplication",
+    operatingSystem: "Web, ChatGPT",
+    description:
+      "A gift-list app inside ChatGPT. Make lists with links to any store by chatting, share one link, and givers claim gifts without an account. Claims are hidden from the list owner.",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    publisher: { "@type": "Organization", name: "JustOG, Inc.", url: getSiteUrl() },
+  };
 
   const primaryCta = chatGptAppUrl ? (
     <a
@@ -97,6 +110,7 @@ export default function HomePage() {
 
   return (
     <div className="homepage-glow min-h-screen flex flex-col bg-background dark:bg-background-dark text-primary dark:text-primary-dark">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <ListedOn />
       <div className="mx-auto w-full max-w-5xl px-5 sm:px-8">
         <header className="flex items-center justify-between py-5">
