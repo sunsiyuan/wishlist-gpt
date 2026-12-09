@@ -22,6 +22,9 @@ Works for birthdays, holidays, Secret Santa (each person shares their own list),
 ## FAQ
 - [WishlistGPT FAQ](${site}/faq): what it is, cost, making lists, how givers claim without an account, privacy.
 
+## Comparison
+- [Gift list apps compared](${site}/compare/gift-list-apps): Elfster, GiftList, Giftster, Things To Get Me, GoWish and WishlistGPT — whether givers must sign up and what the receiver can see, from each app’s own help pages.
+
 ## Guides
 ${GUIDES.map((guide) => `- [${guide.title}](${site}/guides/${guide.slug}): ${guide.description}`).join("\n")}
 

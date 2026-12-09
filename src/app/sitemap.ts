@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${site}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${site}/faq`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${site}/guides`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${site}/compare/gift-list-apps`, changeFrequency: "monthly", priority: 0.8 },
     ...GUIDES.map((guide) => ({
       url: `${site}/guides/${guide.slug}`,
       lastModified: guide.updated,

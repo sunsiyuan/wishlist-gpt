@@ -14,6 +14,9 @@ export default function GuidesIndex() {
     <GuideShell>
       <div className="pt-8">
         <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">Gift list guides</h1>
+        <p className="mt-3 text-secondary dark:text-secondary-dark">
+          Choosing an app? See <Link href="/compare/gift-list-apps">gift list apps compared</Link>.
+        </p>
         <ul className="mt-8 flex flex-col gap-6 list-none p-0">
           {GUIDES.map((guide) => (
             <li key={guide.slug}>

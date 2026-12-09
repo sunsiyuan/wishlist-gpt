@@ -61,7 +61,7 @@ export const GUIDES: Guide[] = [
         bullets: [
           "Notes app or group chat: free and familiar, but nobody can mark anything, so duplicates are still a matter of luck.",
           "Amazon wish lists: easy if everything is on Amazon. If the “Don’t spoil my surprises” setting gets switched off — owners report it resetting — purchases show up on their side. And since March 25, 2026, third-party sellers can see the shipping address on shared lists.",
-          "Gift-list apps like Elfster or Giftster: they handle claims well, but givers generally need an account to mark what they’re buying — reviewers of Elfster report relatives who never signed up and bought duplicates anyway.",
+          "Gift-list apps like Elfster, GiftList or Giftster: they handle claims, and most now let guests reserve without an account (some ask for a name and email). They differ in what the receiver can see — some show that an item is taken, some let the owner reveal who. See our comparison of gift list apps.",
           "ChatGPT’s own Favorites: handy for saving products while you chat, but there is no public link to send to people who don’t use ChatGPT.",
         ],
       },
@@ -275,7 +275,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "Why sign-ups break gift lists",
         paragraphs: [
-          "Gift-list apps work well for the person making the list. The trouble is everyone else: a relative who won’t create an account can’t mark what they’re buying, so they buy blind — and the duplicates come back. Reviews of the big list apps say exactly this.",
+          "Gift-list apps work well for the person making the list. The trouble has always been everyone else: a relative who won’t create an account can’t mark what they’re buying, so they buy blind — and the duplicates come back. That’s why most list apps now offer some kind of guest reservation.",
         ],
       },
       {
