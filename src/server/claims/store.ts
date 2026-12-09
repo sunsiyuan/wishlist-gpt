@@ -89,3 +89,26 @@ export async function releaseClaim(params: { itemId: string; claimerKeyHash: str
 
 /** Cookie holding an anonymous giver's secret, so they can undo their own claims. */
 export const GIVER_COOKIE = "wl_giver";
+
+/**
+ * This giver's still-active claims on items the list owner has since removed — so the giver can be
+ * told before buying something that's no longer wanted. (The owner never sees claims either way.)
+ */
+export async function getClaimsOnRemovedItems(params: {
+  listId: string;
+  claimerKeyHash: string;
+}): Promise<{ item_id: string; title: string | null }[]> {
+  const search = new URLSearchParams({
+    claimer_key_hash: `eq.${params.claimerKeyHash}`,
+    released_at: "is.null",
+    select: "item_id,items!inner(title,list_id,deleted_at)",
+    "items.list_id": `eq.${params.listId}`,
+    "items.deleted_at": "not.is.null",
+  });
+  const response = await supabaseAdminFetch(`/rest/v1/claims?${search.toString()}`);
+  if (!response.ok) {
+    throw new Error(`Failed to fetch claims on removed items: ${response.status}`);
+  }
+  const rows = (await response.json()) as { item_id: string; items: { title: string | null } }[];
+  return rows.map((row) => ({ item_id: row.item_id, title: row.items?.title ?? null }));
+}

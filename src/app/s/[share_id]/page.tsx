@@ -80,6 +80,7 @@ export default async function SharePage({ params }: SharePageProps) {
         title={gift.list_name}
         ownerName={gift.owner_name}
         items={items}
+        removedClaims={isOwner ? [] : gift.removed_claims}
         isOwner={isOwner}
       />
     </>

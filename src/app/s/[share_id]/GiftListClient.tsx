@@ -8,13 +8,15 @@ type Props = {
   title: string;
   ownerName: string | null;
   items: GiftListItem[];
+  removedClaims: { id: string; title: string }[];
   isOwner: boolean;
 };
 
 const NAME_KEY = "wl_giver_name";
 
-export default function GiftListClient({ shareId, title, ownerName, items: initialItems, isOwner }: Props) {
+export default function GiftListClient({ shareId, title, ownerName, items: initialItems, removedClaims: initialRemoved, isOwner }: Props) {
   const [items, setItems] = useState(initialItems);
+  const [removed, setRemoved] = useState(initialRemoved);
   const [askingFor, setAskingFor] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -36,8 +38,9 @@ export default function GiftListClient({ shareId, title, ownerName, items: initi
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ share_id: shareId, item_id: itemId, name: trimmed || null, release }),
       });
-      const data = (await response.json()) as { outcome?: string; items?: GiftListItem[] };
+      const data = (await response.json()) as { outcome?: string; items?: GiftListItem[]; removed_claims?: Props["removedClaims"] };
       if (data.items) setItems(data.items);
+      if (data.removed_claims) setRemoved(data.removed_claims);
       if (data.outcome === "taken") setNotice("Someone just claimed that one — pick another?");
       setAskingFor(null);
     } catch {
@@ -70,6 +73,16 @@ export default function GiftListClient({ shareId, title, ownerName, items: initi
             {items.length > 0 ? ` ${available} of ${items.length} still available.` : ""}
           </p>
         )}
+        {removed.map((entry) => (
+          <div key={entry.id} className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-button border border-accent/40 bg-accent/5 px-4 py-3 text-sm">
+            <span>
+              {ownerName ?? "The list owner"} removed <b>“{entry.title}”</b> from the list — you’d said you’d get it. Check before you buy.
+            </span>
+            <button type="button" disabled={busyId === entry.id} onClick={() => send(entry.id, true)} className="rounded-button border border-border dark:border-border-dark bg-transparent px-3 py-1.5 text-xs font-semibold cursor-pointer">
+              OK
+            </button>
+          </div>
+        ))}
         {notice ? (
           <p className="mt-4 rounded-button border border-border dark:border-border-dark bg-sunken dark:bg-sunken-dark px-4 py-3 text-sm">
             {notice}

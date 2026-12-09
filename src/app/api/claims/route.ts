@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
   });
 
   const gift = await getGiftList({ shareId: body.share_id, viewerKeyHash: keyHash });
-  const response = NextResponse.json({ outcome, items: gift?.items ?? [] });
+  const response = NextResponse.json({ outcome, items: gift?.items ?? [], removed_claims: gift?.removed_claims ?? [] });
   if (!existingKey) {
     response.cookies.set(GIVER_COOKIE, key, {
       httpOnly: true,

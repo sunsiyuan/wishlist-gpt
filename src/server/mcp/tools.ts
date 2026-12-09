@@ -535,9 +535,13 @@ export function registerWishlistApp(server: McpServer): void {
     }
     const shareUrl = buildShareUrl(origin, gift.share_id);
     const available = gift.items.filter((item) => item.status === "available").length;
+    const removedNote = gift.removed_claims.length
+      ? ` Note: the list owner removed ${gift.removed_claims.map((entry) => `"${entry.title}"`).join(", ")}, which this user had said they'd get — tell them before they buy it.`
+      : "";
     const summary =
-      text ??
-      `"${gift.list_name}"${gift.owner_name ? ` from ${gift.owner_name}` : ""}: ${gift.items.length} items, ${available} still available.`;
+      (text ?? 
+      `"${gift.list_name}"${gift.owner_name ? ` from ${gift.owner_name}` : ""}: ${gift.items.length} items, ${available} still available.`) +
+      removedNote;
     return {
       content: [{ type: "text" as const, text: summary }],
       structuredContent: {

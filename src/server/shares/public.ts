@@ -3,7 +3,7 @@ import "server-only";
 import { listItemsForList, type ItemRecord } from "../items/store";
 import { getListById } from "../lists/store";
 import { getProfileForUserAdmin } from "../profiles/store";
-import { claimItem, getActiveClaims, releaseClaim } from "../claims/store";
+import { claimItem, getActiveClaims, getClaimsOnRemovedItems, releaseClaim } from "../claims/store";
 import { getActiveShareById } from "./index";
 import {
   formatOptions,
@@ -38,6 +38,8 @@ export type GiftList = {
   owner_user_id: string;
   list_id: string;
   items: GiftListItem[];
+  /** Items this viewer claimed that the owner has since removed (empty without a viewer). */
+  removed_claims: { id: string; title: string }[];
 };
 
 const SHARE_ID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -89,7 +91,12 @@ export async function getGiftList(params: {
     getProfileForUserAdmin(share.user_id),
   ]);
   if (!list) return null;
-  const claims = await getActiveClaims(items.map((item) => item.id));
+  const [claims, removed] = await Promise.all([
+    getActiveClaims(items.map((item) => item.id)),
+    params.viewerKeyHash
+      ? getClaimsOnRemovedItems({ listId: list.id, claimerKeyHash: params.viewerKeyHash })
+      : Promise.resolve([]),
+  ]);
   const nickname = profile?.nickname?.trim() ?? "";
   return {
     share_id: share.id,
@@ -97,6 +104,7 @@ export async function getGiftList(params: {
     owner_name: PLACEHOLDER_NICKNAMES.has(nickname.toLowerCase()) ? null : nickname,
     owner_user_id: share.user_id,
     list_id: list.id,
+    removed_claims: removed.map((row) => ({ id: row.item_id, title: row.title?.trim() || "an item" })),
     items: items.map((item) => {
       const claim = claims.get(item.id);
       const status: GiftStatus = !claim
@@ -121,8 +129,14 @@ export async function setGiftClaim(params: {
   release?: boolean;
 }): Promise<ClaimOutcome> {
   const list = await getGiftList({ shareId: params.shareId, viewerKeyHash: params.claimerKeyHash });
-  const item = list?.items.find((entry) => entry.id === params.itemId);
-  if (!list || !item) return "not_found";
+  if (!list) return "not_found";
+  // Acknowledging the "owner removed this" notice releases the giver's claim on the removed item.
+  if (params.release && list.removed_claims.some((entry) => entry.id === params.itemId)) {
+    const released = await releaseClaim({ itemId: params.itemId, claimerKeyHash: params.claimerKeyHash });
+    return released ? "released" : "not_yours";
+  }
+  const item = list.items.find((entry) => entry.id === params.itemId);
+  if (!item) return "not_found";
   // The owner must not learn (or set) claim state on their own list.
   if (params.claimerUserId && params.claimerUserId === list.owner_user_id) return "owner";
 
