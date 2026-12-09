@@ -29,12 +29,8 @@ function buildMessage(params: {
   return lines.join("\n");
 }
 
-export async function sendTelegramFeedback(params: {
-  feedbackId: string;
-  userId: string;
-  message: string;
-  context?: Record<string, unknown> | null;
-}): Promise<void> {
+/** Best-effort message to the team's Telegram chat (no-op when Telegram isn't configured). */
+export async function sendTelegramText(text: string): Promise<void> {
   const config = getTelegramConfig();
   if (!config) {
     return;
@@ -47,13 +43,19 @@ export async function sendTelegramFeedback(params: {
     await fetch(`https://api.telegram.org/bot${config.token}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: config.chatId,
-        text: buildMessage(params),
-      }),
+      body: JSON.stringify({ chat_id: config.chatId, text }),
       signal: controller.signal,
     });
   } finally {
     clearTimeout(timeoutId);
   }
+}
+
+export async function sendTelegramFeedback(params: {
+  feedbackId: string;
+  userId: string;
+  message: string;
+  context?: Record<string, unknown> | null;
+}): Promise<void> {
+  await sendTelegramText(buildMessage(params));
 }

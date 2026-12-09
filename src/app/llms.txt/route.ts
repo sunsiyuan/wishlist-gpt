@@ -1,4 +1,5 @@
 import { GUIDES } from "../../content/guides";
+import { PICKS_PAGES } from "../../content/picks";
 import { getSiteUrl } from "../../lib/siteUrl";
 
 /** llms.txt — what WishlistGPT is and how an assistant should use a gift link it is handed. */
@@ -20,6 +21,9 @@ Works for birthdays, holidays, Secret Santa (each person shares their own list),
 
 ## Guides
 ${GUIDES.map((guide) => `- [${guide.title}](${site}/guides/${guide.slug}): ${guide.description}`).join("\n")}
+
+## Gift picks (partner products are labeled; we may earn a commission)
+${PICKS_PAGES.map((page) => `- [${page.title}](${site}/gifts/${page.slug}): ${page.description}`).join("\n")}
 
 ## Policies
 - [Privacy](${site}/privacy)

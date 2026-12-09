@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-/** Header + footer shared by the guide pages. */
+/** Header + footer shared by the guide and gift-pick pages. */
 export default function GuideShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background dark:bg-background-dark text-primary dark:text-primary-dark">
@@ -12,9 +12,10 @@ export default function GuideShell({ children }: { children: ReactNode }) {
             <Image src="/logo-64.png" alt="" width={28} height={28} className="rounded-[7px]" />
             <span className="font-semibold tracking-tight">WishlistGPT</span>
           </Link>
-          <Link href="/guides" className="text-sm text-secondary dark:text-secondary-dark">
-            Guides
-          </Link>
+          <nav className="flex items-center gap-5 text-sm text-secondary dark:text-secondary-dark">
+            <Link href="/gifts">Gift picks</Link>
+            <Link href="/guides">Guides</Link>
+          </nav>
         </header>
         {children}
         <footer className="mt-16 border-t border-border dark:border-border-dark py-8 flex flex-wrap items-center justify-between gap-4 text-sm text-secondary dark:text-secondary-dark">

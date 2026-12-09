@@ -30,6 +30,10 @@ export default function PrivacyPage() {
             claims through ChatGPT while signed in to WishlistGPT, the claim is linked to their account.
           </li>
           <li>
+            <strong>Product suggestions:</strong> if a brand suggests a product for Gift picks, we receive the
+            brand name, product link, note and the contact email given, to reply to it.
+          </li>
+          <li>
             <strong>Minimal diagnostics:</strong> basic request/log identifiers to troubleshoot
             issues and prevent abuse.
           </li>

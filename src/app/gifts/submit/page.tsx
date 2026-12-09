@@ -1,0 +1,25 @@
+import type { Metadata } from "next";
+import GuideShell from "../../guides/GuideShell";
+import SubmitForm from "./SubmitForm";
+
+export const metadata: Metadata = {
+  title: "Suggest a product for Gift picks",
+  description: "Brands and shops: tell us about a product that makes a great gift. We review every suggestion.",
+  alternates: { canonical: "/gifts/submit" },
+};
+
+export default function SubmitPage() {
+  return (
+    <GuideShell>
+      <div className="pt-8">
+        <h1 className="text-3xl font-semibold tracking-tight">Suggest a product for Gift picks</h1>
+        <p className="mt-4 text-secondary dark:text-secondary-dark leading-relaxed">
+          We feature products that make great gifts, labeled as partner picks, on pages people read when they’re deciding
+          what to give. Tell us about yours and we’ll get back to you. Featuring is our call, and partner arrangements are
+          always disclosed on the page.
+        </p>
+        <SubmitForm />
+      </div>
+    </GuideShell>
+  );
+}
