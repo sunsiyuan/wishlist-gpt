@@ -19,6 +19,9 @@ Works for birthdays, holidays, Secret Santa (each person shares their own list),
 ## Making a list
 - Add the WishlistGPT plugin to ChatGPT (MCP server: ${site}/api/mcp), then ask to start a list by name and add products. Ask for the gift link to share it.
 
+## FAQ
+- [WishlistGPT FAQ](${site}/faq): what it is, cost, making lists, how givers claim without an account, privacy.
+
 ## Guides
 ${GUIDES.map((guide) => `- [${guide.title}](${site}/guides/${guide.slug}): ${guide.description}`).join("\n")}
 

@@ -15,6 +15,7 @@ export default function GuideShell({ children }: { children: ReactNode }) {
           <nav className="flex items-center gap-5 text-sm text-secondary dark:text-secondary-dark">
             <Link href="/gifts">Gift picks</Link>
             <Link href="/guides">Guides</Link>
+            <Link href="/faq">FAQ</Link>
           </nav>
         </header>
         {children}
@@ -22,6 +23,7 @@ export default function GuideShell({ children }: { children: ReactNode }) {
           <span>© {new Date().getFullYear()} WishlistGPT</span>
           <nav className="flex items-center gap-5">
             <Link href="/">Home</Link>
+            <Link href="/faq">FAQ</Link>
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>
           </nav>

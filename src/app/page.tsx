@@ -188,8 +188,14 @@ export default function HomePage() {
             <Link href="/app" className="hover:text-primary dark:hover:text-primary-dark transition-colors">
               Your lists
             </Link>
+            <Link href="/faq" className="hover:text-primary dark:hover:text-primary-dark transition-colors">
+              FAQ
+            </Link>
             <Link href="/guides" className="hover:text-primary dark:hover:text-primary-dark transition-colors">
               Guides
+            </Link>
+            <Link href="/gifts" className="hover:text-primary dark:hover:text-primary-dark transition-colors">
+              Gift picks
             </Link>
             <Link href="/privacy" className="hover:text-primary dark:hover:text-primary-dark transition-colors">
               Privacy
