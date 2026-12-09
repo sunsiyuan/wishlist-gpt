@@ -4,7 +4,6 @@ export type DisplayItem = {
   price_amount_minor: number | null;
   currency: string | null;
   price_text: string | null;
-  category?: string | null;
   options?: Record<string, string> | null;
   variant_url?: string | null;
   personal_note: string | null;

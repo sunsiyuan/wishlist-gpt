@@ -15,7 +15,6 @@ export type DisplayHintFields = {
   price_amount_minor?: number;
   currency?: string;
   price_text?: string;
-  category?: string;
   options?: Record<string, string>;
   variant_url?: string;
 };
@@ -52,11 +51,6 @@ export function extractDisplayHints(body: Record<string, unknown>): DisplayHintF
   const merchantDomain = sanitizeDisplayDomain(body.merchant_domain);
   if (merchantDomain) {
     displayHints.merchant_domain = merchantDomain;
-  }
-
-  const category = sanitizeDisplayTitle(body.category);
-  if (category) {
-    displayHints.category = category;
   }
 
   const priceAmountMinor = sanitizePriceAmountMinor(body.price_amount_minor);

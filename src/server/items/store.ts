@@ -13,7 +13,6 @@ export type ItemRecord = {
   image_url: string | null;
   title: string | null;
   merchant_domain: string | null;
-  category: string | null;
   options: Record<string, string>;
   variant_url: string | null;
   price_amount_minor: number | null;
@@ -27,7 +26,6 @@ export type DisplayFieldUpdate = Partial<
     | "image_url"
     | "title"
     | "merchant_domain"
-    | "category"
     | "options"
     | "variant_url"
     | "price_amount_minor"
@@ -51,7 +49,6 @@ const ITEM_SELECT = [
   "image_url",
   "title",
   "merchant_domain",
-  "category",
   "options",
   "variant_url",
   "price_amount_minor",
