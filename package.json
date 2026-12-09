@@ -17,7 +17,8 @@
     "smoke:prod": "bash -lc 'source scripts/lib/dotenv.sh; BASE_URL=\"$PROD_BASE_URL\" OAUTH_SESSION_KEY=prod npm run smoke:all'",
     "smoke:oauth": "bash -lc 'export EXPECT_SUPABASE_HEADER_BYPASS=skip; ./scripts/smoke_oauth.sh'",
     "smoke:mcp": "bash -lc './scripts/smoke_mcp.sh'",
-    "smoke:preflight": "bash -lc './scripts/preflight.sh'"
+    "smoke:preflight": "bash -lc './scripts/preflight.sh'",
+    "indexnow": "node scripts/indexnow.mts"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",

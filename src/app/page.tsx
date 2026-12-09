@@ -14,11 +14,11 @@ const EXAMPLE = [
 const STEPS = [
   {
     title: "Make lists by chatting",
-    body: "“Start Mia’s Christmas list and add the LEGO Classic box.” ChatGPT finds the product, photo and price. One list per kid, per occasion.",
+    body: "“Start Mia’s Christmas list and add the LEGO Classic box.” ChatGPT finds the product, photo and price. One list per person or occasion.",
   },
   {
     title: "Send one link",
-    body: "Family opens it on any phone or computer. No app to install, no account to create.",
+    body: "Friends and family open it on any phone or computer. No app to install, no account to create.",
   },
   {
     title: "They claim it, you stay surprised",
@@ -112,15 +112,16 @@ export default function HomePage() {
 
         <section className="flex flex-col items-center text-center pt-12 sm:pt-16 pb-14">
           <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight max-w-3xl text-balance">
-            A gift list your whole family can actually use.
+            A gift list everyone can actually use.
           </h1>
           <p className="mt-5 text-lg text-secondary dark:text-secondary-dark max-w-2xl text-balance">
-            Tell ChatGPT what you — or your kids — would love. Send one link. Grandparents open it in any
-            browser, tap “I’ll get this”, and nobody buys the same thing twice.
+            Tell ChatGPT what you’d love — for a birthday, the holidays, Secret Santa or a wedding. Send one
+            link. Friends and family open it in any browser, tap “I’ll get this”, and nobody buys the same
+            thing twice.
           </p>
           <div className="mt-9 flex flex-col items-center gap-3">
             {primaryCta}
-            <span className="text-xs text-secondary dark:text-secondary-dark">Free. Family never needs an account.</span>
+            <span className="text-xs text-secondary dark:text-secondary-dark">Free. Nobody you send it to needs an account.</span>
           </div>
         </section>
 
@@ -139,7 +140,7 @@ export default function HomePage() {
             </div>
             <p className="mt-3 text-[11px] text-secondary dark:text-secondary-dark">You never see what’s been claimed.</p>
           </Frame>
-          <Frame label="Family, from the link">
+          <Frame label="Friends & family, from the link">
             <div className="mb-3">
               <span className="text-sm font-bold">Mia’s Christmas</span>
               <p className="m-0 text-[11px] text-secondary dark:text-secondary-dark">Tap “I’ll get this” so nobody buys it twice.</p>
@@ -184,6 +185,9 @@ export default function HomePage() {
           <nav className="flex items-center gap-5">
             <Link href="/app" className="hover:text-primary dark:hover:text-primary-dark transition-colors">
               Your lists
+            </Link>
+            <Link href="/guides" className="hover:text-primary dark:hover:text-primary-dark transition-colors">
+              Guides
             </Link>
             <Link href="/privacy" className="hover:text-primary dark:hover:text-primary-dark transition-colors">
               Privacy

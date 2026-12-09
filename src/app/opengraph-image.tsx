@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 // Social / directory link-preview card. Rendered by next/og (Satori) at build time.
-export const alt = "WishlistGPT — Gift lists your family can actually use";
+export const alt = "WishlistGPT — Gift lists everyone can actually use";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -51,7 +51,7 @@ export default function OpengraphImage() {
           Gift lists, made in ChatGPT.
         </div>
         <div style={{ fontSize: 34, color: "#9A9AA0", marginTop: 30, maxWidth: 900 }}>
-          Family taps “I’ll get this” — no sign-up, no double gifts.
+          Anyone taps “I’ll get this” — no sign-up, no double gifts.
         </div>
       </div>
     ),
