@@ -98,9 +98,3 @@ export async function resolveList(params: {
   }
   throw new ListChoiceError(lists.map((list) => list.name));
 }
-
-/** The list the web app writes to (its UI has no list picker): the user's oldest list. */
-export async function getOrCreateDefaultList(userId: string): Promise<ListRecord> {
-  const lists = await listListsForUser(userId);
-  return lists[0] ?? createList(userId, DEFAULT_LIST_NAME);
-}

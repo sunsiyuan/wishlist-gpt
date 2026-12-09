@@ -290,34 +290,3 @@ export async function softDeleteItem(params: {
   }
   return await getItemStatus({ userId: params.userId, itemId: params.itemId });
 }
-
-export async function restoreItem(params: {
-  userId: string;
-  itemId: string;
-}): Promise<Pick<ItemRecord, "id" | "deleted_at"> | null> {
-  const now = new Date().toISOString();
-  const search = new URLSearchParams({
-    id: `eq.${params.itemId}`,
-    user_id: `eq.${params.userId}`,
-    deleted_at: "not.is.null",
-    select: "id,deleted_at",
-  });
-  const response = await supabaseAdminFetch(`/rest/v1/items?${search.toString()}`, {
-    method: "PATCH",
-    headers: {
-      Prefer: "return=representation",
-    },
-    body: JSON.stringify({
-      deleted_at: null,
-      updated_at: now,
-    }),
-  });
-  if (!response.ok) {
-    throw new Error(`Failed to restore item: ${response.status}`);
-  }
-  const data = (await response.json()) as Pick<ItemRecord, "id" | "deleted_at">[];
-  if (data[0]) {
-    return data[0];
-  }
-  return await getItemStatus({ userId: params.userId, itemId: params.itemId });
-}

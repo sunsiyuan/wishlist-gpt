@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseUserId } from "../../../server/auth/supabase";
 import { buildShareUrl, createOrReuseShare } from "../../../server/shares";
-import { getOrCreateDefaultList } from "../../../server/lists/store";
+import { getListById } from "../../../server/lists/store";
 
 function jsonError(status: number, code: string, message: string) {
   return NextResponse.json({ error: { code, message } }, { status });
@@ -18,8 +18,11 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    // The web app has no list picker yet: it shares the user's default list.
-    const list = await getOrCreateDefaultList(userId);
+    const body = (await request.json().catch(() => null)) as { list_id?: unknown } | null;
+    const list = typeof body?.list_id === "string" ? await getListById(body.list_id) : null;
+    if (!list || list.user_id !== userId) {
+      return jsonError(404, "list_not_found", "List not found");
+    }
     const share = await createOrReuseShare({ userId, listId: list.id });
     return NextResponse.json({
       share_id: share.id,

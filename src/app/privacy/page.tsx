@@ -2,7 +2,7 @@ export default function PrivacyPage() {
   return (
     <main className="max-w-3xl mx-auto p-6 md:p-8">
       <h1 className="text-3xl font-bold mb-4 text-primary dark:text-primary-dark">Privacy Policy</h1>
-      <p className="text-sm text-secondary dark:text-secondary-dark mb-8">Effective: 2026-07-08</p>
+      <p className="text-sm text-secondary dark:text-secondary-dark mb-8">Effective: 2026-12-09</p>
 
       <div className="space-y-6 text-secondary dark:text-secondary-dark leading-relaxed">
         <p>
@@ -16,22 +16,22 @@ export default function PrivacyPage() {
             with email), a nickname, and any profile photo you upload.
           </li>
           <li>
-            <strong>Wishlist data:</strong> the products you save — the link, the details you or the
-            assistant provide (title, price, merchant, size/color), a saved copy of the cover image,
-            and any notes you add.
+            <strong>List data:</strong> your lists and their names, the products you save — the link,
+            the details you or the assistant provide (title, price, merchant, size/color), a saved copy
+            of the cover image — and any notes for givers you add.
           </li>
           <li>
-            <strong>Sharing data:</strong> share links you create to show a read-only list to
-            others.
+            <strong>Sharing data:</strong> gift links you create to show a list to others.
+          </li>
+          <li>
+            <strong>Gift claims:</strong> when someone taps &ldquo;I&rsquo;ll get this&rdquo;, we store
+            which item they claimed, the name they choose to enter (optional), and a random identifier in
+            a cookie on their browser so they can undo it. Givers don&rsquo;t need an account. If a giver
+            claims through ChatGPT while signed in to WishlistGPT, the claim is linked to their account.
           </li>
           <li>
             <strong>Minimal diagnostics:</strong> basic request/log identifiers to troubleshoot
             issues and prevent abuse.
-          </li>
-          <li>
-            <strong>Early-access interest:</strong> if you tap &ldquo;Buy with AI&rdquo; or
-            &ldquo;Gift with AI,&rdquo; we record that interest (including the product link) to
-            gauge demand for the feature.
           </li>
         </ul>
 
@@ -80,16 +80,19 @@ export default function PrivacyPage() {
         <div>
           <h2 className="text-xl font-semibold mb-2 mt-6">Public sharing</h2>
           <p>
-            If you create a share link, anyone with the link may view the shared list. Avoid
-            including sensitive personal information in notes.
+            If you create a gift link, anyone with the link can view that list, including your notes for
+            givers and your nickname, and can claim items. Other givers see which items are claimed and
+            the name the claimer entered. <strong>The list owner is never shown claims</strong>, so gifts
+            stay a surprise. Gift pages are kept out of search engines. Avoid putting sensitive personal
+            information in list names or notes.
           </p>
         </div>
 
         <div>
           <h2 className="text-xl font-semibold mb-2 mt-6">Your controls</h2>
           <p>
-            You can delete individual items and revoke or rotate a share link at any time from the
-            app. To delete your account and associated data, contact us using the address below.
+            You can remove items in ChatGPT or on the web, and turn off a gift link at any time from the
+            web app. A giver can undo their own claim from the same browser. To delete your account and associated data, contact us using the address below.
           </p>
         </div>
 
