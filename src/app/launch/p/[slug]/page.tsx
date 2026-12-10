@@ -58,10 +58,10 @@ export default async function LaunchProductPage({ params }: Props) {
           <p className="m-0 text-secondary dark:text-secondary-dark">A gift for {launch.gift_for}</p>
           <p className="m-0 leading-relaxed whitespace-pre-line">{launch.description}</p>
           <div className="flex flex-wrap gap-2 pt-2">
-            <a href={launch.product_url} target="_blank" rel={verified ? "noopener" : "nofollow noopener"} className="rounded-button bg-primary dark:bg-primary-dark text-background-light dark:text-background-dark px-5 py-2.5 text-sm font-bold no-underline">
+            <a href={launch.buy_url ?? launch.product_url} target="_blank" rel={verified ? "noopener" : "nofollow noopener"} className="rounded-button bg-primary dark:bg-primary-dark text-background-light dark:text-background-dark px-5 py-2.5 text-sm font-bold no-underline">
               See it at {launch.shop_host}
             </a>
-            <a href={addToListUrl(launch.product_url)} target="_blank" rel="noopener" className="rounded-button border border-border dark:border-border-dark px-5 py-2.5 text-sm font-semibold no-underline text-primary dark:text-primary-dark">
+            <a href={addToListUrl(launch.buy_url ?? launch.product_url)} target="_blank" rel="noopener" className="rounded-button border border-border dark:border-border-dark px-5 py-2.5 text-sm font-semibold no-underline text-primary dark:text-primary-dark">
               Add to my gift list in ChatGPT
             </a>
           </div>

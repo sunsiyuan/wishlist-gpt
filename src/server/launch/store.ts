@@ -9,6 +9,8 @@ export type Launch = {
   name: string;
   brand: string;
   product_url: string;
+  /** Set by us (e.g. a partner's affiliate link); the submit form can't. Null = product_url. */
+  buy_url: string | null;
   shop_host: string;
   image_url: string;
   price: string;
@@ -24,7 +26,7 @@ export type Launch = {
 
 /** What public pages read — never the submitter's email. */
 const PUBLIC_COLUMNS =
-  "id,slug,name,brand,product_url,shop_host,image_url,price,gift_for,description,badge_url,badge_status,badge_checked_at,created_at";
+  "id,slug,name,brand,product_url,buy_url,shop_host,image_url,price,gift_for,description,badge_url,badge_status,badge_checked_at,created_at";
 export type PublicLaunch = Omit<Launch, "email" | "hidden">;
 
 async function select<T>(query: Record<string, string>): Promise<T[]> {

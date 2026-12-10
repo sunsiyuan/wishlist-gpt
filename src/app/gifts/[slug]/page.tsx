@@ -56,7 +56,7 @@ function PickList({ picks }: { picks: Pick[] }) {
                       ))}
                     </ul>
                     <div className="mt-auto flex flex-wrap gap-2 pt-2">
-                      <a href={url} target="_blank" rel="sponsored noopener" className="rounded-button bg-primary dark:bg-primary-dark text-background-light dark:text-background-dark px-4 py-2 text-sm font-bold no-underline">
+                      <a href={url} target="_blank" rel="noopener" className="rounded-button bg-primary dark:bg-primary-dark text-background-light dark:text-background-dark px-4 py-2 text-sm font-bold no-underline">
                         See it at {partner.name}
                       </a>
                       <a href={addToListUrl(url)} target="_blank" rel="noopener" className="rounded-button border border-border dark:border-border-dark px-4 py-2 text-sm font-semibold no-underline">

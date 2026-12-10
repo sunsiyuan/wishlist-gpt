@@ -6,6 +6,8 @@ create table if not exists public.launches (
   name text not null,
   brand text not null,
   product_url text not null unique,
+  -- Set by us, never by the submitter: where "See it at" points (e.g. a partner's affiliate link). Null = product_url.
+  buy_url text,
   shop_host text not null,
   image_url text not null,
   price text not null,

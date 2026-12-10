@@ -94,6 +94,7 @@ export async function POST(request: NextRequest) {
     name,
     brand,
     product_url: normalizedUrl,
+    buy_url: null,
     shop_host: shopHost,
     image_url: imageUrl,
     price,
