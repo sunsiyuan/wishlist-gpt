@@ -459,7 +459,7 @@ export function registerWishlistApp(server: McpServer): void {
           .describe('Replacement variant, e.g. {"Size":"Kids 5T"}.'),
       },
       outputSchema: { ok: z.boolean() },
-      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     },
     async (args, extra) => {
       const userId = requireUserId(extra);

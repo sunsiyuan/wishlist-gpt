@@ -27,7 +27,7 @@
 | `list_wishlist` | ✓ | ✗ | ✗ | 只读当前用户自己的清单 |
 | `open_gift_list` | ✓ | ✗ | ✗ | 只读一个分享链接对应的清单(送礼人视角) |
 | `add_to_wishlist` | ✗ | ✗ | ✗ | 往用户自己的清单加商品;不删不改已有数据 |
-| `update_wishlist_item` | ✗ | ✓ | ✗ | 覆盖备注 / 款式(传 null 会清空原备注),原值找不回 |
+| `update_wishlist_item` | ✗ | ✓ | ✓ | 覆盖备注 / 款式(传 null 会清空原备注),原值找不回;备注显示在公开的送礼页上 |
 | `remove_from_wishlist` | ✗ | ✓ | ✗ | 删除商品,不可撤销 |
 | `share_wishlist` | ✗ | ✗ | ✓ | 生成公开链接,任何拿到链接的人都能看这份清单 |
 | `claim_gift` | ✗ | ✗ | ✗ | 在我们自己的系统里占一件礼物;可撤销 |
