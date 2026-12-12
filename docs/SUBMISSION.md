@@ -84,7 +84,7 @@
 - [x] App 图标(满版方形)
 - [x] 表单文案 + 测试用例(本文件,12-09 改版后)
 - [x] 工具标注:只读工具 `readOnlyHint`,删除 `destructiveHint`
-- [ ] **Business 实名验证(justog org)**
+- [x] Business 实名验证(justog org,2026-12-13 通过)
 - [ ] **审核账号:密码登录 + 预置数据**
 - [ ] Demo 剧本重写 + 录制
 - [ ] 截图(卡片实拍:主人视图、送礼人视图)
