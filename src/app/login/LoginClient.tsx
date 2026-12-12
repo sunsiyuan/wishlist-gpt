@@ -8,7 +8,7 @@ type LoginClientProps = {
   nextPath: string;
 };
 
-type Step = "enter_email" | "code_sent" | "verifying";
+type Step = "enter_email" | "code_sent" | "verifying" | "password";
 
 function sanitizeNextPath(nextPath: string): string {
   if (!nextPath.startsWith("/") || nextPath.startsWith("//")) {
@@ -24,6 +24,7 @@ export default function LoginClient({ nextPath }: LoginClientProps) {
   const [step, setStep] = useState<Step>("enter_email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
@@ -152,9 +153,26 @@ export default function LoginClient({ nextPath }: LoginClientProps) {
     await requestCode();
   };
 
+  const handlePasswordLogin = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setErrorMsg(null);
+    setIsLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+    setIsLoading(false);
+    if (error) {
+      setErrorMsg(error.message ?? "Sign-in failed. Please try again.");
+      return;
+    }
+    router.replace(safeNextPath);
+  };
+
   const handleChangeEmail = () => {
     setStep("enter_email");
     setCode("");
+    setPassword("");
     setErrorMsg(null);
   };
 
@@ -227,6 +245,63 @@ export default function LoginClient({ nextPath }: LoginClientProps) {
             className="w-full px-4 py-3 bg-accent text-accent-fg font-semibold rounded-button hover:bg-accent/90 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
           >
             {isLoading ? "Sending code..." : "Request code"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setStep("password");
+              setErrorMsg(null);
+            }}
+            disabled={isLoading}
+            className="text-sm text-secondary hover:text-primary dark:text-secondary-dark dark:hover:text-primary-dark"
+          >
+            Sign in with a password
+          </button>
+        </form>
+      ) : step === "password" ? (
+        <form onSubmit={handlePasswordLogin} className="space-y-3">
+          <label className="block">
+            <span className="block text-sm font-medium mb-1 text-secondary dark:text-secondary-dark">
+              Email
+            </span>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="username"
+              required
+              disabled={isLoading}
+              className="w-full px-4 py-2 border border-border rounded-button focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-background-dark-light dark:border-border-dark dark:text-primary-dark disabled:opacity-50 disabled:cursor-not-allowed"
+            />
+          </label>
+          <label className="block">
+            <span className="block text-sm font-medium mb-1 text-secondary dark:text-secondary-dark">
+              Password
+            </span>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+              disabled={isLoading}
+              className="w-full px-4 py-2 border border-border rounded-button focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-background-dark-light dark:border-border-dark dark:text-primary-dark disabled:opacity-50 disabled:cursor-not-allowed"
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="w-full px-4 py-3 bg-accent text-accent-fg font-semibold rounded-button hover:bg-accent/90 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+          >
+            {isLoading ? "Signing in..." : "Sign in"}
+          </button>
+          <button
+            type="button"
+            onClick={handleChangeEmail}
+            disabled={isLoading}
+            className="text-sm text-secondary hover:text-primary dark:text-secondary-dark dark:hover:text-primary-dark"
+          >
+            Use an email code instead
           </button>
         </form>
       ) : step === "code_sent" || step === "verifying" ? (

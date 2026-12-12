@@ -37,7 +37,7 @@
 ---
 
 ## 2. 测试用例(5 正例 + 3 反例)
-> 审核用这些提示词验证工具真在跑。审核账号里预置:清单 "Mia's Christmas"(2–3 件,经 ChatGPT 存、带真图)和一条**别人的**分享链接(另建一个测试账号的清单,如 "Leo's Birthday")。12-09 刷库后这些都要重建。
+> 审核用这些提示词验证工具真在跑。审核账号(Sarah)里已预置清单 "Mia's Christmas":Magna-Tiles Downhill Duo、Melissa & Doug Pattern Blocks and Boards、Sticker WOW! Bluey Activity Pad(真商品、真图、美元价)。另一个测试账号 Anna 有 "Leo's Birthday"(4 件,其中 3 件 ≤ $20),分享链接 `https://wishlistgpt.com/s/1d87fba1-d870-432f-a4b1-44358e6f9339`。数据坏了用 `scripts/mcp-as.mjs` 以账号身份调工具重建。
 
 **正例**
 
@@ -51,10 +51,10 @@
    - Prompt: `Give me the gift link for Mia's Christmas so I can send it to Grandma.`
    - Expected: 返回 `https://wishlistgpt.com/s/<id>`;打开是只读的送礼页,无需登录,每件有 "I'll get this"。
 4. **改备注 / 删商品** — `update_wishlist_item` / `remove_from_wishlist`
-   - Prompt: `On Mia's list, add a note to the LEGO saying any LEGO Classic set is fine, and remove the art case.`
+   - Prompt: `On Mia's list, add a note to the LEGO saying any LEGO Classic set is fine, and remove the Bluey sticker pad.`
    - Expected: 备注出现在卡片和送礼页;那件商品消失。
 5. **送礼人:帮挑 + 认领** — `open_gift_list` → `claim_gift`
-   - Prompt: `My sister sent me this list: <Anna 的链接>. What should I get Leo under $20? Reserve it for me as Uncle Sam.`
+   - Prompt: `My sister sent me this list: https://wishlistgpt.com/s/1d87fba1-d870-432f-a4b1-44358e6f9339. What should I get Leo under $20? Reserve it for me as Uncle Sam.`
    - Expected: 卡片显示 "Leo's Birthday · from Anna",标出可选/已被认领;选出 20 美元以内的一件并认领,该件显示 "You're getting this",给出购买链接。
 
 **反例**(不该触发工具,或该拒绝)
@@ -67,8 +67,9 @@
 
 ## 3. 给审核员的 Demo 账号
 - 要求:**免 MFA、无需新注册**、可直接登录。
-- ⚠️ **还没做**:现在登录只有 Google / 邮箱验证码,审核员收不到验证码。提交前要给审核账号加一个密码登录(登录页隐藏入口),并预置第 2 节的数据。
-- 该账号要先在开发者模式里连好 `https://wishlistgpt.com/api/mcp`。
+- 账号 `reviewer@wishlistgpt.com`,密码登录:连接时跳到登录页 → 邮箱框下方 **"Sign in with a password"**。
+- 密码只存在本机钥匙串,不进仓库:`security find-generic-password -s wishlistgpt-test-login -a reviewer@wishlistgpt.com -w`(Anna 的账号同理,`-a anna.test@wishlistgpt.com`)。
+- 审核员在自己的 ChatGPT 里连我们的插件,OAuth 时用这个账号登录;数据见第 2 节。两个测试账号都在 `INTERNAL_USER_IDS` 里,不进日报。
 
 ---
 
@@ -85,7 +86,7 @@
 - [x] 表单文案 + 测试用例(本文件,12-09 改版后)
 - [x] 工具标注:只读工具 `readOnlyHint`,删除 `destructiveHint`
 - [x] Business 实名验证(justog org,2026-12-13 通过)
-- [ ] **审核账号:密码登录 + 预置数据**
+- [x] 审核账号:密码登录 + 预置数据(2026-12-13)
 - [ ] Demo 剧本重写 + 录制
 - [ ] 截图(卡片实拍:主人视图、送礼人视图)
 - [ ] 提交 → 收到 Case ID → 等审核邮件
