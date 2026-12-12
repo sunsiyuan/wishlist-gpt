@@ -241,7 +241,7 @@ export function registerWishlistApp(server: McpServer): void {
         "Show the user's own gift lists as a visual grid (all lists, or one by name), with a share action. Use when they ask to see, review, or open their list(s).",
       inputSchema: { list: listArg },
       outputSchema: ownerOutputSchema,
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       _meta: {
         ...WISHLIST_WIDGET_META,
         "openai/toolInvocation/invoking": "Opening your lists…",
@@ -353,7 +353,7 @@ export function registerWishlistApp(server: McpServer): void {
         added: z.number(),
         failed: z.array(z.object({ url: z.string(), reason: z.string() })),
       },
-      annotations: { readOnlyHint: false, openWorldHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       _meta: {
         ...WISHLIST_WIDGET_META,
         "openai/toolInvocation/invoking": "Saving…",
@@ -461,7 +461,7 @@ export function registerWishlistApp(server: McpServer): void {
           .describe('Replacement variant, e.g. {"Size":"Kids 5T"}.'),
       },
       outputSchema: { ok: z.boolean() },
-      annotations: { readOnlyHint: false, openWorldHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     },
     async (args, extra) => {
       const userId = requireUserId(extra);
@@ -490,7 +490,7 @@ export function registerWishlistApp(server: McpServer): void {
         "Get (or create) the gift link for one of the user's lists. Anyone with the link can open it in a browser, without signing up, and mark what they'll buy — the owner never sees who or what.",
       inputSchema: { list: listArg },
       outputSchema: { list: z.string(), share_url: z.string() },
-      annotations: { readOnlyHint: false, openWorldHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     },
     async (args, extra) => {
       const userId = requireUserId(extra);
@@ -562,7 +562,7 @@ export function registerWishlistApp(server: McpServer): void {
         "Open someone else's gift list from the link they sent, to help the user pick a gift. Shows which items are still available, already taken by another giver, or claimed by this user.",
       inputSchema: { link: linkArg },
       outputSchema: giverOutputSchema,
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       _meta: {
         ...WISHLIST_WIDGET_META,
         "openai/toolInvocation/invoking": "Opening the gift list…",
@@ -602,7 +602,7 @@ export function registerWishlistApp(server: McpServer): void {
               }),
         },
         outputSchema: { ...giverOutputSchema, outcome: z.string() },
-        annotations: { readOnlyHint: false, openWorldHint: false },
+        annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
         _meta: WISHLIST_WIDGET_META,
       },
       async (args, extra) => {
@@ -649,7 +649,7 @@ export function registerWishlistApp(server: McpServer): void {
         message: z.string().min(1).max(1000).describe("The feedback message."),
       },
       outputSchema: { ok: z.boolean() },
-      annotations: { readOnlyHint: false, openWorldHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     },
     async (args, extra) => {
       const userId = requireUserId(extra);

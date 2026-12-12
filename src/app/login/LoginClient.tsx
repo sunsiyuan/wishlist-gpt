@@ -179,7 +179,7 @@ export default function LoginClient({ nextPath }: LoginClientProps) {
   return (
     <main className="p-8 max-w-md mx-auto">
       <h1 className="text-2xl font-bold mb-2">Sign in</h1>
-      <p className="text-secondary dark:text-secondary-dark mb-6">Use your Supabase account to continue.</p>
+      <p className="text-secondary dark:text-secondary-dark mb-6">Sign in to continue.</p>
       {errorMsg ? (
         <div className="mb-4 p-3 bg-error/10 border border-error/20 rounded-button dark:bg-error-dark/15 dark:border-error-dark/30">
           <p className="text-sm text-error dark:text-error-dark" role="alert">
