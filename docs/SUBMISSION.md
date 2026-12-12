@@ -24,7 +24,7 @@
 | **Name** | `WishlistGPT` |
 | **Subtitle**(≤30) | `Gift lists family can claim` |
 | **Category** | `Shopping`(无则 `Lifestyle`) |
-| **Developer** | 已验证的公司名(= Business 验证名) |
+| **Developer** | `JustOG, Inc.`(= Business 验证名,逐字) |
 | **Website URL** | `https://wishlistgpt.com` |
 | **Customer Support** | `support@wishlistgpt.com` |
 | **Privacy Policy** | `https://wishlistgpt.com/privacy` |
