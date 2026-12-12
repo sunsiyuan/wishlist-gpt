@@ -35,19 +35,16 @@ import {
   resolveDomain,
 } from "../../lib/itemDisplay";
 import { WISHLIST_WIDGET_HTML, WISHLIST_WIDGET_URI } from "./widget";
+import { getSiteUrl } from "../../lib/siteUrl";
 
 type Extra = RequestHandlerExtra<ServerRequest, ServerNotification>;
 
 const WIDGET_MIME_TYPE = "text/html+skybridge";
 
-// Merchant favicons are always served from Google's favicon service; cover images are re-hosted
-// to Supabase Storage. The widget sandbox CSP must allowlist both so images render.
-const FAVICON_HOST = "https://www.google.com";
-// Google's favicon service redirects to its gstatic CDN, which must be allowed too.
-const FAVICON_CDN = "https://*.gstatic.com";
-
+// Cover images are re-hosted to Supabase Storage; merchant favicons come from our own
+// /api/favicon. The widget sandbox CSP allowlists exactly those two origins (no wildcards).
 function widgetResourceDomains(): string[] {
-  const domains = [FAVICON_HOST, FAVICON_CDN];
+  const domains = [new URL(getSiteUrl()).origin];
   try {
     if (process.env.SUPABASE_URL) {
       domains.unshift(new URL(process.env.SUPABASE_URL).origin);
@@ -167,7 +164,8 @@ export function registerWishlistApp(server: McpServer): void {
   const widgetMeta = {
     "openai/widgetDescription": "An interactive grid of the user's saved wishlist items.",
     "openai/widgetPrefersBorder": true,
-    // Sandbox CSP: allow cover images (Supabase Storage) + merchant favicons (Google).
+    "openai/widgetDomain": new URL(getSiteUrl()).origin,
+    // Sandbox CSP: allow cover images (Supabase Storage) + merchant favicons (our /api/favicon).
     // Set in both the OpenAI-specific (snake_case) and MCP Apps standard (camelCase) forms.
     "openai/widgetCSP": {
       connect_domains: [],
@@ -461,7 +459,7 @@ export function registerWishlistApp(server: McpServer): void {
           .describe('Replacement variant, e.g. {"Size":"Kids 5T"}.'),
       },
       outputSchema: { ok: z.boolean() },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     },
     async (args, extra) => {
       const userId = requireUserId(extra);
@@ -602,7 +600,7 @@ export function registerWishlistApp(server: McpServer): void {
               }),
         },
         outputSchema: { ...giverOutputSchema, outcome: z.string() },
-        annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+        annotations: { readOnlyHint: false, destructiveHint: release, openWorldHint: false },
         _meta: WISHLIST_WIDGET_META,
       },
       async (args, extra) => {

@@ -3,18 +3,7 @@
   "mcpServers": {
     "wishlistgpt": {
       "type": "streamable-http",
-      "url": "https://wishlistgpt.com/api/mcp",
-      "extensions": {
-        "com.openai": {
-          "auth": {
-            "type": "oauth",
-            "authorizationUrl": "https://wishlistgpt.com/oauth/authorize",
-            "tokenUrl": "https://wishlistgpt.com/oauth/token",
-            "registrationUrl": "https://wishlistgpt.com/oauth/register",
-            "client": { "mode": "dcr" }
-          }
-        }
-      }
+      "url": "https://wishlistgpt.com/api/mcp"
     }
   }
 }

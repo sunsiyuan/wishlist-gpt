@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "wishlistgpt",
+  "name": "app-6a4e5f9d3114819188e957e15551a801",
   "version": "1.0.0",
   "description": "WishlistGPT turns what you — or your kids — would love into gift lists your family can actually use. Ask ChatGPT to start \"Mia's Christmas\" and add products as you find them; photos and prices come along. Send one gift link: relatives open it in any browser, no account needed, and tap \"I'll get this\" so nobody buys the same thing twice. You never see who claimed what. Givers can also paste the link into ChatGPT and ask what to get — it reads the list and reserves a gift for them.",
   "author": {
@@ -26,7 +26,7 @@
         "shortDescription": "Gift lists family can claim",
         "longDescription": "WishlistGPT turns what you — or your kids — would love into gift lists your family can actually use. Ask ChatGPT to start \"Mia's Christmas\" and add products as you find them; photos and prices come along. Send one gift link: relatives open it in any browser, no account needed, and tap \"I'll get this\" so nobody buys the same thing twice. You never see who claimed what. Givers can also paste the link into ChatGPT and ask what to get — it reads the list and reserves a gift for them.",
         "developerName": "JustOG, Inc.",
-        "category": "Shopping",
+        "category": "Productivity",
         "websiteURL": "https://wishlistgpt.com",
         "supportURL": "https://wishlistgpt.com/support",
         "privacyPolicyURL": "https://wishlistgpt.com/privacy",

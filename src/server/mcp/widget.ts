@@ -1,7 +1,7 @@
 import "server-only";
 
 // Versioned: ChatGPT caches widget templates by URI, so bump it whenever the toolOutput shape changes.
-export const WISHLIST_WIDGET_URI = "ui://widget/wishlist-v3.html";
+export const WISHLIST_WIDGET_URI = "ui://widget/wishlist-v4.html";
 
 /**
  * Self-contained HTML for the inline wishlist widget rendered by ChatGPT (Apps SDK).

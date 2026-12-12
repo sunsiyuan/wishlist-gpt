@@ -16,7 +16,7 @@
 ## 后台里还要做的
 
 1. **域名验证**:后台给一个 token → 写进 Vercel 生产环境变量 `OPENAI_APPS_CHALLENGE` → 重新部署 → `https://wishlistgpt.com/.well-known/openai-apps-challenge` 原样返回它。
-2. **工具扫描**:自动跑。每个工具的 `readOnlyHint / destructiveHint / openWorldHint` 都显式写在 `src/server/mcp/tools.ts`,后台要每个值写一句理由(见下表)。
+2. **工具扫描**:自动跑。卡片 CSP 只允许 Supabase 存储和 wishlistgpt.com 两个源(商家图标走 `/api/favicon`),不能有通配符,否则扫描报 "CSP missing or too broad"。每个工具的 `readOnlyHint / destructiveHint / openWorldHint` 都显式写在 `src/server/mcp/tools.ts`,后台要每个值写一句理由(见下表)。
 3. **Review details → 审核账号**(密码只填后台,不进 ZIP)。
 4. **Submit for review**,勾选声明。审核期间不能再传新 ZIP;结果发邮件。
 
@@ -27,10 +27,11 @@
 | `list_wishlist` | ✓ | ✗ | ✗ | 只读当前用户自己的清单 |
 | `open_gift_list` | ✓ | ✗ | ✗ | 只读一个分享链接对应的清单(送礼人视角) |
 | `add_to_wishlist` | ✗ | ✗ | ✗ | 往用户自己的清单加商品;不删不改已有数据 |
-| `update_wishlist_item` | ✗ | ✗ | ✗ | 只改用户点名的字段(备注、款式),可再改回 |
+| `update_wishlist_item` | ✗ | ✓ | ✗ | 覆盖备注 / 款式(传 null 会清空原备注),原值找不回 |
 | `remove_from_wishlist` | ✗ | ✓ | ✗ | 删除商品,不可撤销 |
 | `share_wishlist` | ✗ | ✗ | ✓ | 生成公开链接,任何拿到链接的人都能看这份清单 |
-| `claim_gift` / `release_gift` | ✗ | ✗ | ✗ | 在我们自己的系统里占/退一件礼物;可撤销 |
+| `claim_gift` | ✗ | ✗ | ✗ | 在我们自己的系统里占一件礼物;可撤销 |
+| `release_gift` | ✗ | ✓ | ✗ | 放弃已占的礼物,别人可能马上占走,不一定能再占回 |
 | `send_feedback` | ✗ | ✗ | ✗ | 把用户的反馈发给我们,不对外 |
 
 ## 审核账号

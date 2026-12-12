@@ -1,3 +1,5 @@
+import { getSiteUrl } from "./siteUrl";
+
 export type DisplayItem = {
   title: string | null;
   merchant_domain: string | null;
@@ -13,13 +15,16 @@ export type DisplayItem = {
 
 const NOTE_PLACEHOLDER = "Add a note…";
 
-/** Merchant logo, derived from the domain on read (no longer stored). */
+/**
+ * Merchant logo, derived from the domain on read (no longer stored). Served through our own
+ * /api/favicon so the ChatGPT widget CSP only has to allow our origin, not Google's hosts.
+ */
 export function getMerchantLogoUrl(item: DisplayItem): string | null {
   const domain = resolveDomain(item);
   if (!domain) {
     return null;
   }
-  return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`;
+  return `${getSiteUrl()}/api/favicon?domain=${encodeURIComponent(domain)}`;
 }
 
 export function getSourceUrl(item: DisplayItem): string | null {
