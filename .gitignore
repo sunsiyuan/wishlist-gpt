@@ -50,3 +50,4 @@ next-env.d.ts
 
 # local files
 competitor_research/
+submission/*.zip

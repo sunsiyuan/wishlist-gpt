@@ -7,11 +7,11 @@ export default function PrivacyPage() {
   return (
     <main className="max-w-3xl mx-auto p-6 md:p-8">
       <h1 className="text-3xl font-bold mb-4 text-primary dark:text-primary-dark">Privacy Policy</h1>
-      <p className="text-sm text-secondary dark:text-secondary-dark mb-8">Effective: 2026-12-09</p>
+      <p className="text-sm text-secondary dark:text-secondary-dark mb-8">Effective: 2026-12-13</p>
 
       <div className="space-y-6 text-secondary dark:text-secondary-dark leading-relaxed">
         <p>
-          WishlistGPT is a personal wishlist tool. You use it inside ChatGPT (and on the web), and
+          WishlistGPT is operated by JustOG, Inc. (&quot;we&quot;, &quot;us&quot;). It is a personal wishlist tool. You use it inside ChatGPT (and on the web), and
           it collects and processes only what&apos;s needed to run the service:
         </p>
 

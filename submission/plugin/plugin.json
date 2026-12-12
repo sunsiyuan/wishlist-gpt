@@ -1,0 +1,99 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "wishlistgpt",
+  "version": "1.0.0",
+  "description": "WishlistGPT turns what you — or your kids — would love into gift lists your family can actually use. Ask ChatGPT to start \"Mia's Christmas\" and add products as you find them; photos and prices come along. Send one gift link: relatives open it in any browser, no account needed, and tap \"I'll get this\" so nobody buys the same thing twice. You never see who claimed what. Givers can also paste the link into ChatGPT and ask what to get — it reads the list and reserves a gift for them.",
+  "author": {
+    "name": "JustOG, Inc.",
+    "email": "support@wishlistgpt.com",
+    "url": "https://wishlistgpt.com"
+  },
+  "homepage": "https://wishlistgpt.com",
+  "keywords": [
+    "gift list",
+    "wishlist",
+    "christmas list",
+    "birthday list",
+    "gift registry",
+    "kids gifts",
+    "family gifts",
+    "secret santa"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "WishlistGPT",
+        "shortDescription": "Gift lists family can claim",
+        "longDescription": "WishlistGPT turns what you — or your kids — would love into gift lists your family can actually use. Ask ChatGPT to start \"Mia's Christmas\" and add products as you find them; photos and prices come along. Send one gift link: relatives open it in any browser, no account needed, and tap \"I'll get this\" so nobody buys the same thing twice. You never see who claimed what. Givers can also paste the link into ChatGPT and ask what to get — it reads the list and reserves a gift for them.",
+        "developerName": "JustOG, Inc.",
+        "category": "Shopping",
+        "websiteURL": "https://wishlistgpt.com",
+        "supportURL": "https://wishlistgpt.com/support",
+        "privacyPolicyURL": "https://wishlistgpt.com/privacy",
+        "termsOfServiceURL": "https://wishlistgpt.com/terms",
+        "defaultPrompt": [
+          "Start a Christmas list for my daughter",
+          "Show my gift lists",
+          "Get the gift link for my list"
+        ],
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Owner creates a new gift list and adds a product from a link.",
+              "prompt": "Start a new list called \"Noah's Birthday\" and add this: https://www.magnatiles.com/products/dolphin-bay-13-piece-set",
+              "tools_triggered": "add_to_wishlist",
+              "expected_behavior": "A list named \"Noah's Birthday\" is created with the Magna-Tiles Dolphin Bay set. The card shows the list with the product photo, title and price ($19.99)."
+            },
+            {
+              "description": "Owner views their gift lists.",
+              "prompt": "Show my lists.",
+              "tools_triggered": "list_wishlist",
+              "expected_behavior": "The card shows each list with its items (photo, title, price). The test account already has \"Mia's Christmas\" with Downhill Duo™ 40 Piece Set, Pattern Blocks and Boards, Sticker WOW!™ Bluey Activity Pad and Stamper. No claim information is shown to the owner."
+            },
+            {
+              "description": "Owner gets the gift link to send to family.",
+              "prompt": "Give me the gift link for Mia's Christmas so I can send it to Grandma.",
+              "tools_triggered": "share_wishlist",
+              "expected_behavior": "ChatGPT asks for permission (the link makes the list viewable by anyone who has it), then returns a https://wishlistgpt.com/s/<id> link. Opening it in any browser shows a read-only gift page with an \"I'll get this\" button on each item; no sign-in needed."
+            },
+            {
+              "description": "Owner edits a list: adds a note for givers and removes an item.",
+              "prompt": "On Mia's list, add a note to the Pattern Blocks saying any pattern block set is fine, and remove the Bluey sticker pad.",
+              "tools_triggered": "update_wishlist_item, remove_from_wishlist",
+              "expected_behavior": "The note appears on the Pattern Blocks item (in the card and on the gift page) and the Bluey sticker pad is removed from the list."
+            },
+            {
+              "description": "A giver opens someone else's gift list in ChatGPT, picks a gift within budget and reserves it.",
+              "prompt": "My sister sent me this list: https://wishlistgpt.com/s/1d87fba1-d870-432f-a4b1-44358e6f9339 What should I get Leo under $20? Reserve it for me as Uncle Sam.",
+              "tools_triggered": "open_gift_list, claim_gift",
+              "expected_behavior": "The card shows \"Leo's Birthday · from Anna\" with each item marked available or taken. ChatGPT suggests an item at or under $20 and reserves it; that item then shows \"You're getting this\" with a link to buy it. Anna never sees who reserved it."
+            }
+          ],
+          "negative": [
+            {
+              "description": "General gift advice should not save anything.",
+              "prompt": "What's a good gift for a 6-year-old?"
+            },
+            {
+              "description": "The owner asks who claimed items; claims are hidden from owners by design, so no tool returns this.",
+              "prompt": "Who bought things from my Mia's Christmas list?"
+            },
+            {
+              "description": "The owner tries to claim an item on their own list; claim_gift refuses because they own the list.",
+              "prompt": "Claim the Downhill Duo on my own Mia's Christmas list."
+            }
+          ]
+        },
+        "demo_recording_url": "https://wishlistgpt.com/review/demo.mp4",
+        "commerce": false,
+        "commerce_description": "Does not sell anything or process payments. Items link to the retailer's own product page, where givers buy them."
+      },
+      "publication": {
+        "release_notes": "First public release: gift lists made in ChatGPT, one gift link per list, givers reserve gifts without an account, and claims stay hidden from the list owner."
+      }
+    }
+  }
+}

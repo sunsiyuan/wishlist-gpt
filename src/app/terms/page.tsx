@@ -7,11 +7,11 @@ export default function TermsPage() {
   return (
     <main className="max-w-3xl mx-auto p-6 md:p-8">
       <h1 className="text-3xl font-bold mb-4 text-primary dark:text-primary-dark">Terms of Service</h1>
-      <p className="text-sm text-secondary dark:text-secondary-dark mb-8">Effective: 2026-07-08</p>
+      <p className="text-sm text-secondary dark:text-secondary-dark mb-8">Effective: 2026-12-13</p>
 
       <div className="space-y-6 text-secondary dark:text-secondary-dark leading-relaxed">
         <p>
-          By using WishlistGPT, you agree to these Terms. Our{" "}
+          WishlistGPT is operated by JustOG, Inc. (&quot;we&quot;, &quot;us&quot;). By using WishlistGPT, you agree to these Terms. Our{" "}
           <a href="/privacy" className="text-primary underline hover:text-primary/80 dark:text-primary-dark dark:hover:text-primary-dark/80">Privacy Policy</a>{" "}
           explains how we handle your data.
         </p>

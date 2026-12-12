@@ -1,0 +1,79 @@
+{
+  "reviewer@wishlistgpt.com": [
+    {
+      "list": "Mia's Christmas",
+      "items": [
+        {
+          "url": "https://www.magnatiles.com/products/downhill-duo-40-piece-set",
+          "title": "Downhill Duo™ 40 Piece Set",
+          "image_url": "https://cdn.shopify.com/s/files/1/0734/5009/4831/files/25Downhill_Duo_XFR11_RGB.jpg?v=1750450471",
+          "price_text": "$69.99",
+          "price_amount_minor": 6999,
+          "currency": "USD",
+          "merchant_domain": "magnatiles.com"
+        },
+        {
+          "url": "https://www.melissaanddoug.com/products/pattern-blocks-and-boards",
+          "title": "Pattern Blocks and Boards",
+          "image_url": "https://cdn.shopify.com/s/files/1/0550/8487/5830/files/2b3fe639dcd87fceab44929c9e66c66970847d67.jpg?v=1794423447",
+          "price_text": "$24.99",
+          "price_amount_minor": 2499,
+          "currency": "USD",
+          "merchant_domain": "melissaanddoug.com"
+        },
+        {
+          "url": "https://www.melissaanddoug.com/products/sticker-wow-disney-bluey-sticker-wow-activity-pad-and-stamper-300-stickers",
+          "title": "Sticker WOW!™ Bluey Activity Pad and Stamper",
+          "image_url": "https://cdn.shopify.com/s/files/1/0550/8487/5830/files/1836d32cb1e9f14a8211ca8ec184d13dbc143e2b.jpg?v=1794929951",
+          "price_text": "$12.99",
+          "price_amount_minor": 1299,
+          "currency": "USD",
+          "merchant_domain": "melissaanddoug.com"
+        }
+      ]
+    }
+  ],
+  "anna.test@wishlistgpt.com": [
+    {
+      "list": "Leo's Birthday",
+      "items": [
+        {
+          "url": "https://www.tegu.com/products/tegu-magnetic-racer-building-block-set-3-pieces",
+          "title": "Tegu Magnetic Racer (3 pieces)",
+          "image_url": "https://cdn.shopify.com/s/files/1/0070/8709/5898/products/46_-_MRA-ORP-801T_1_57dae81f-f6d9-41cf-8799-28ff9bfbfda8.png?v=1583409672",
+          "price_text": "$27.00",
+          "price_amount_minor": 2700,
+          "currency": "USD",
+          "merchant_domain": "tegu.com"
+        },
+        {
+          "url": "https://www.magnatiles.com/products/micromags-cubes-9-piece-set",
+          "title": "microMAGS Cubes 9 Piece Set",
+          "image_url": "https://cdn.shopify.com/s/files/1/0734/5009/4831/files/26MM_Cubes_FR1_RGB_1.jpg?v=1788552041",
+          "price_text": "$19.99",
+          "price_amount_minor": 1999,
+          "currency": "USD",
+          "merchant_domain": "magnatiles.com"
+        },
+        {
+          "url": "https://www.melissaanddoug.com/products/sticker-by-number-wooden-craft-kit-dinosaur",
+          "title": "Dinosaur Sticker by Number",
+          "image_url": "https://cdn.shopify.com/s/files/1/0550/8487/5830/files/364e6b15782c42c72c00819fcf57c86196da5384.jpg?v=1794411516",
+          "price_text": "$12.99",
+          "price_amount_minor": 1299,
+          "currency": "USD",
+          "merchant_domain": "melissaanddoug.com"
+        },
+        {
+          "url": "https://www.magnatiles.com/products/shark-dive-13-piece-set",
+          "title": "Shark Dive 13 Piece Set",
+          "image_url": "https://cdn.shopify.com/s/files/1/0734/5009/4831/files/26Shark_Dive_FR1_RGB_1a3c481a-728b-48b9-9821-bf062214cdce.jpg?v=1778178389",
+          "price_text": "$19.99",
+          "price_amount_minor": 1999,
+          "currency": "USD",
+          "merchant_domain": "magnatiles.com"
+        }
+      ]
+    }
+  ]
+}
