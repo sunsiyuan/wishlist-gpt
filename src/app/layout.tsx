@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   applicationName: "WishlistGPT",
   // Search engine ownership: Google Search Console (URL-prefix property) and Bing Webmaster Tools.
-  verification: { google: "uDIdvZ8yNTdeT0PYe2YfvdH1yJ-OAEZuWAwNZRDBpfE", other: { "msvalidate.01": "DC9432068A4FFF3A2B138B259FF8661E" } },
+  verification: { google: "uDIdvZ8yNTdeT0PYe2YfvdH1yJ-OAEZuWAwNZRDBpfE", other: { "msvalidate.01": "DC9432068A4FFF3A2B138B259FF8661E", "business-profile-verification": "aDcx37slPDg6p_fs4LwiGNEjC3b_AXP_WvANJ0dZE_8" } },
   manifest: "/site.webmanifest",
   // og:image / twitter:image come from the app/opengraph-image.tsx file convention.
   openGraph: {
