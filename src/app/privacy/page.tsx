@@ -77,7 +77,8 @@ export default function PrivacyPage() {
           <p>
             We use third-party cloud infrastructure providers to operate WishlistGPT (e.g., Vercel
             for hosting and Supabase for database/auth). They process data on our behalf to provide
-            the service.
+            the service. Vercel Web Analytics counts page views without cookies; gift page links are
+            recorded without their share id.
           </p>
         </div>
 
